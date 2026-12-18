@@ -33,16 +33,17 @@
 
     <ALayoutSider
       :trigger="null"
-      v-if="isPc && userConfig.fixedSubMenu && showSecondAside"
+      v-if="isPc && showSecondAside"
       :class="{ 'layout-inverted': userConfig.invertedAside }"
       :width="userConfig.asideWidth"
       :style="{
         zIndex: 2,
+        border: userConfig.fixedSubMenu ? undefined : 0,
       }"
-      :collapsed="systemConfig.asideCollapse"
-      :collapsed-width="systemConfig.asideCollapseWidth"
+      :collapsed="!userConfig.fixedSubMenu || systemConfig.asideCollapse"
+      :collapsed-width="userConfig.fixedSubMenu ? systemConfig.asideCollapseWidth : 0"
     >
-      <div class="h-full w-full flex flex-col">
+      <div v-if="userConfig.fixedSubMenu" class="h-full w-full flex flex-col">
         <div
           :style="{
             height: numberToPx(userConfig.headerHeight),
