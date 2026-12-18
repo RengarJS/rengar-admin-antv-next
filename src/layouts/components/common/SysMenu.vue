@@ -95,4 +95,13 @@ function handleSelect({ key }: { key: string | number }) {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.ant-menu-horizontal {
+  border-bottom: 0;
+}
+
+.ant-menu-horizontal :deep(> .ant-menu-item::after),
+.ant-menu-horizontal :deep(> .ant-menu-submenu::after) {
+  display: none;
+}
+</style>

@@ -112,6 +112,7 @@
       <ALayout
         v-if="isPc && showSubMenu && !userConfig.fixedSubMenu && showSecondAside"
         ref="target"
+        :has-sider="false"
         class="absolute shadow-lg"
         :style="{
           left: 0,
