@@ -16,18 +16,16 @@
       </template>
 
       <template v-else>
-        <NTooltip v-for="item in data" :key="item.path" placement="right">
-          <template #trigger>
-            <div
-              class="aspect-ratio-square flex flex-col cursor-pointer items-center justify-center gap-2 rounded"
-              :class="[item.path === menuStore.topActiveName ? 'text-primary bg-primary-100' : 'hover:bg-zinc-100']"
-              @click="handleClick(item)"
-            >
-              <MenuIcon :options="item.meta" class="text-2xl"></MenuIcon>
-            </div>
-          </template>
-          {{ item.meta?.title }}
-        </NTooltip>
+        <ATooltip v-for="item in data" :key="item.path" placement="right">
+          <template #title>{{ item.meta?.title }}</template>
+          <div
+            class="aspect-ratio-square flex flex-col cursor-pointer items-center justify-center gap-2 rounded"
+            :class="[item.path === menuStore.topActiveName ? 'text-primary bg-primary-100' : 'hover:bg-zinc-100']"
+            @click="handleClick(item)"
+          >
+            <MenuIcon :options="item.meta" class="text-2xl"></MenuIcon>
+          </div>
+        </ATooltip>
       </template>
     </div>
   </div>

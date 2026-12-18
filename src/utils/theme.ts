@@ -1,9 +1,8 @@
 import { generateTailwindColorByColor } from '@rengar-admin/color'
-import { useAppStore } from '@/stores'
+import { userConfig } from '@/config/app'
 
 export function injectTailwindCssVarToGlobal(color: string, key = 'primary') {
   const colors = generateTailwindColorByColor(color)
-  const appStore = useAppStore()
 
   const root = document.documentElement
   for (const colorKey in colors) {
@@ -12,10 +11,13 @@ export function injectTailwindCssVarToGlobal(color: string, key = 'primary') {
       colors[colorKey as ThemeColorValue],
     )
   }
-  appStore.themeOverrides.common = {
-    primaryColor: colors.DEFAULT,
-    primaryColorHover: colors['400'],
-    primaryColorPressed: colors['700'],
-    primaryColorSuppl: colors['400'],
+}
+
+export function getSavedPrimaryColor(): string {
+  try {
+    const app = JSON.parse(localStorage.getItem('app') ?? '{}')
+    return app.themeOverrides?.common?.primaryColor ?? app.userConfig?.primaryColor ?? userConfig.primaryColor
+  } catch {
+    return userConfig.primaryColor
   }
 }

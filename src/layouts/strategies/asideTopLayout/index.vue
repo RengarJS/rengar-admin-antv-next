@@ -1,8 +1,7 @@
 <template>
-  <NLayout class="h-screen">
-    <NLayoutHeader
-      bordered
-      :inverted="userConfig.invertedHeader"
+  <ALayout class="app-layout relative h-screen">
+    <ALayoutHeader
+      :class="{ 'layout-inverted': userConfig.invertedHeader }"
       :style="{
         height: numberToPx(userConfig.headerHeight),
       }"
@@ -17,23 +16,21 @@
           v-model:active="menuStore.topActiveName"
         />
       </AppHeader>
-    </NLayoutHeader>
+    </ALayoutHeader>
 
-    <NLayout
+    <ALayout
       has-sider
-      position="absolute"
+      class="absolute inset-x-0"
       :style="{
         top: numberToPx(userConfig.headerHeight),
         bottom: 0,
       }"
     >
-      <NLayoutSider
+      <ALayoutSider
+        :trigger="null"
         v-if="showAppAside"
-        bordered
-        :inverted="userConfig.invertedAside"
-        :native-scrollbar="false"
+        :class="{ 'layout-inverted': userConfig.invertedAside }"
         :width="userConfig.asideWidth"
-        collapse-mode="width"
         :collapsed="systemConfig.asideCollapse"
         :collapsed-width="systemConfig.asideCollapseWidth"
       >
@@ -43,52 +40,46 @@
           :data="menuStore.subMenuRoutes"
           :collapsed="systemConfig.asideCollapse"
         />
-      </NLayoutSider>
+      </ALayoutSider>
 
-      <NLayout>
-        <NLayoutHeader
+      <ALayout class="relative min-w-0">
+        <ALayoutHeader
           v-if="userConfig.showTabs"
-          bordered
           :style="{
             height: numberToPx(userConfig.tabHeight),
           }"
         >
           <AppTabs />
-        </NLayoutHeader>
+        </ALayoutHeader>
 
-        <NLayoutContent
-          embedded
-          :native-scrollbar="false"
-          :content-style="{
-            height: '100%',
-          }"
-          position="absolute"
+        <ALayoutContent
+          class="absolute inset-x-0 overflow-auto"
           :style="layoutContentStyle"
-          :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+          :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el)"
         >
           <AppRouterView v-if="showRouterView" />
-        </NLayoutContent>
+        </ALayoutContent>
 
-        <NLayoutFooter
+        <ALayoutFooter
           v-if="userConfig.showFooter"
-          bordered
-          position="absolute"
+          class="absolute inset-x-0 bottom-0"
           :style="{
             height: numberToPx(userConfig.footerHeight),
           }"
         >
           <AppFooter />
-        </NLayoutFooter>
-      </NLayout>
-    </NLayout>
+        </ALayoutFooter>
+      </ALayout>
+    </ALayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </NLayout>
+  </ALayout>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'

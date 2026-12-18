@@ -1,17 +1,15 @@
 <template>
-  <NLayout embedded has-sider class="h-screen">
-    <NLayoutSider
+  <ALayout has-sider class="app-layout relative h-screen">
+    <ALayoutSider
+      :trigger="null"
       v-if="isPc"
-      :inverted="userConfig.invertedAside"
+      :class="{ 'layout-inverted': userConfig.invertedAside }"
       :width="systemConfig.doubleFirstAideWidth"
-      bordered
       :style="{
         zIndex: 2,
       }"
-      collapse-mode="width"
       :collapsed="systemConfig.asideCollapse"
       :collapsed-width="systemConfig.asideCollapseWidth"
-      content-style="min-width: 0"
     >
       <div class="h-full w-full flex flex-col">
         <div
@@ -31,20 +29,18 @@
           />
         </div>
       </div>
-    </NLayoutSider>
+    </ALayoutSider>
 
-    <NLayoutSider
+    <ALayoutSider
+      :trigger="null"
       v-if="isPc && userConfig.fixedSubMenu && showSecondAside"
-      :inverted="userConfig.invertedAside"
+      :class="{ 'layout-inverted': userConfig.invertedAside }"
       :width="userConfig.asideWidth"
-      bordered
       :style="{
         zIndex: 2,
       }"
-      collapse-mode="width"
       :collapsed="systemConfig.asideCollapse"
       :collapsed-width="systemConfig.asideCollapseWidth"
-      content-style="min-width: 0"
     >
       <div class="h-full w-full flex flex-col">
         <div
@@ -55,17 +51,15 @@
           <div class="h-full flex items-center justify-between px-4">
             <SysLogo v-if="!systemConfig.asideCollapse" :show-logo="false" />
             <div class="px-2">
-              <NTooltip placement="bottom">
-                <template #trigger>
-                  <div class="flex-center p-1">
-                    <i
-                      class="i-pixel:thumbtack-solid cursor-pointer text-xl text-primary"
-                      @click="toggleFixedSubMenu(false)"
-                    ></i>
-                  </div>
-                </template>
-                <span>取消固定</span>
-              </NTooltip>
+              <ATooltip placement="bottom">
+                <template #title><span>取消固定</span></template>
+                <div class="flex-center p-1">
+                  <i
+                    class="i-pixel:thumbtack-solid cursor-pointer text-xl text-primary"
+                    @click="toggleFixedSubMenu(false)"
+                  ></i>
+                </div>
+              </ATooltip>
             </div>
           </div>
         </div>
@@ -78,11 +72,10 @@
           />
         </div>
       </div>
-    </NLayoutSider>
-    <NLayout>
-      <NLayoutHeader
-        :inverted="userConfig.invertedHeader"
-        bordered
+    </ALayoutSider>
+    <ALayout class="relative min-w-0">
+      <ALayoutHeader
+        :class="{ 'layout-inverted': userConfig.invertedHeader }"
         :style="{
           height: numberToPx(userConfig.headerHeight),
         }"
@@ -90,53 +83,46 @@
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </NLayoutHeader>
-      <NLayoutHeader
+      </ALayoutHeader>
+      <ALayoutHeader
         v-if="userConfig.showTabs"
-        bordered
         :style="{
           height: numberToPx(userConfig.tabHeight),
         }"
       >
         <AppTabs />
-      </NLayoutHeader>
-      <NLayoutContent
-        embedded
-        :native-scrollbar="false"
-        :content-style="{
-          height: '100%',
-        }"
-        position="absolute"
+      </ALayoutHeader>
+      <ALayoutContent
+        class="absolute inset-x-0 overflow-auto"
         :style="layoutContentStyle"
-        :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el)"
       >
         <AppRouterView v-if="showRouterView" />
-      </NLayoutContent>
-      <NLayoutFooter
+      </ALayoutContent>
+      <ALayoutFooter
         v-if="userConfig.showFooter"
-        bordered
-        position="absolute"
+        class="absolute inset-x-0 bottom-0"
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
       >
         <AppFooter />
-      </NLayoutFooter>
+      </ALayoutFooter>
 
-      <NLayout
+      <ALayout
         v-if="isPc && showSubMenu && !userConfig.fixedSubMenu && showSecondAside"
         ref="target"
-        has-sider
-        position="absolute"
-        class="shadow-lg"
+        class="absolute shadow-lg"
         :style="{
           left: 0,
           top: 0,
+          bottom: 0,
+          zIndex: 3,
           width: numberToPx(userConfig.asideWidth),
         }"
       >
-        <NLayoutHeader
-          :inverted="userConfig.invertedAside"
+        <ALayoutHeader
+          :class="{ 'layout-inverted': userConfig.invertedAside }"
           :style="{
             height: numberToPx(userConfig.headerHeight),
           }"
@@ -144,46 +130,45 @@
           <div class="h-full flex items-center justify-between px-4">
             <SysLogo :show-logo="false" />
             <div class="px-2">
-              <NTooltip placement="bottom">
-                <template #trigger>
-                  <div class="flex-center p-1">
-                    <i
-                      class="i-pixel:thumbtack cursor-pointer text-xl text-primary"
-                      @click="toggleFixedSubMenu(true)"
-                    ></i>
-                  </div>
-                </template>
-                <span>固定</span>
-              </NTooltip>
+              <ATooltip placement="bottom">
+                <template #title><span>固定</span></template>
+                <div class="flex-center p-1">
+                  <i
+                    class="i-pixel:thumbtack cursor-pointer text-xl text-primary"
+                    @click="toggleFixedSubMenu(true)"
+                  ></i>
+                </div>
+              </ATooltip>
             </div>
           </div>
-        </NLayoutHeader>
-        <NLayoutSider
-          position="absolute"
+        </ALayoutHeader>
+        <ALayoutSider
+          :trigger="null"
+          class="absolute inset-x-0 overflow-y-auto"
           :style="{
             top: numberToPx(userConfig.headerHeight),
             bottom: 0,
           }"
-          :inverted="userConfig.invertedAside"
+          :class="{ 'layout-inverted': userConfig.invertedAside }"
           width="100%"
-          :native-scrollbar="false"
         >
           <SysSubMenu
             :data="menuStore.subMenuRoutes"
             v-model:active="menuStore.activeMenu"
             @change="handleSubmenuChange"
           />
-        </NLayoutSider>
-      </NLayout>
-    </NLayout>
+        </ALayoutSider>
+      </ALayout>
+    </ALayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </NLayout>
+  </ALayout>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'
@@ -227,7 +212,7 @@ const showAsideControl = computed(() => {
 })
 
 const showSubMenu = ref(false)
-const target = useTemplateRef<HTMLElement>('target')
+const target = useTemplateRef<ComponentPublicInstance>('target')
 
 onClickOutside(target, () => {
   showSubMenu.value = false

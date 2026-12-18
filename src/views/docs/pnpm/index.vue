@@ -1,7 +1,7 @@
 <template>
-  <NCard class="h-full">
+  <ACard class="h-full">
     <iframe src="https://pnpm.io/" class="size-full"></iframe>
-  </NCard>
+  </ACard>
 </template>
 
 <script setup lang="ts">

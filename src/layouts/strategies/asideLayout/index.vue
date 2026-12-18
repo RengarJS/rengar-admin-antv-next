@@ -1,11 +1,10 @@
 <template>
-  <NLayout embedded has-sider class="h-screen">
-    <NLayoutSider
+  <ALayout has-sider class="app-layout relative h-screen">
+    <ALayoutSider
+      :trigger="null"
       v-if="isPc"
-      :inverted="userConfig.invertedAside"
+      :class="{ 'layout-inverted': userConfig.invertedAside }"
       :width="userConfig.asideWidth"
-      bordered
-      collapse-mode="width"
       :collapsed="systemConfig.asideCollapse"
       :collapsed-width="systemConfig.asideCollapseWidth"
     >
@@ -27,11 +26,10 @@
           />
         </div>
       </div>
-    </NLayoutSider>
-    <NLayout>
-      <NLayoutHeader
-        :inverted="userConfig.invertedHeader"
-        bordered
+    </ALayoutSider>
+    <ALayout class="relative min-w-0">
+      <ALayoutHeader
+        :class="{ 'layout-inverted': userConfig.invertedHeader }"
         :style="{
           height: numberToPx(userConfig.headerHeight),
         }"
@@ -39,47 +37,41 @@
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </NLayoutHeader>
-      <NLayoutHeader
+      </ALayoutHeader>
+      <ALayoutHeader
         v-if="userConfig.showTabs"
-        bordered
         :style="{
           height: numberToPx(userConfig.tabHeight),
         }"
       >
         <AppTabs />
-      </NLayoutHeader>
-      <NLayoutContent
-        embedded
-        :native-scrollbar="false"
-        :content-style="{
-          height: '100%',
-        }"
-        position="absolute"
+      </ALayoutHeader>
+      <ALayoutContent
+        class="absolute inset-x-0 overflow-auto"
         :style="layoutContentStyle"
-        :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el)"
       >
         <AppRouterView v-if="showRouterView" />
-      </NLayoutContent>
-      <NLayoutFooter
+      </ALayoutContent>
+      <ALayoutFooter
         v-if="userConfig.showFooter"
-        bordered
-        position="absolute"
+        class="absolute inset-x-0 bottom-0"
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
       >
         <AppFooter />
-      </NLayoutFooter>
-    </NLayout>
+      </ALayoutFooter>
+    </ALayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </NLayout>
+  </ALayout>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'

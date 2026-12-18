@@ -1,9 +1,8 @@
 <template>
-  <NLayout embedded has-sider class="h-screen">
-    <NLayout>
-      <NLayoutHeader
-        :inverted="userConfig.invertedHeader"
-        bordered
+  <ALayout has-sider class="app-layout relative h-screen">
+    <ALayout class="relative min-w-0">
+      <ALayoutHeader
+        :class="{ 'layout-inverted': userConfig.invertedHeader }"
         :style="{
           height: numberToPx(userConfig.headerHeight),
         }"
@@ -18,48 +17,42 @@
           >
           </SysMenu>
         </AppHeader>
-      </NLayoutHeader>
-      <NLayoutHeader
+      </ALayoutHeader>
+      <ALayoutHeader
         v-if="userConfig.showTabs"
-        bordered
         :style="{
           height: numberToPx(userConfig.tabHeight),
         }"
       >
         <AppTabs />
-      </NLayoutHeader>
+      </ALayoutHeader>
 
-      <NLayoutContent
-        embedded
-        :native-scrollbar="false"
-        :content-style="{
-          height: '100%',
-        }"
-        position="absolute"
+      <ALayoutContent
+        class="absolute inset-x-0 overflow-auto"
         :style="layoutContentStyle"
-        :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el)"
       >
         <AppRouterView v-if="showRouterView" />
-      </NLayoutContent>
-      <NLayoutFooter
+      </ALayoutContent>
+      <ALayoutFooter
         v-if="userConfig.showFooter"
-        bordered
-        position="absolute"
+        class="absolute inset-x-0 bottom-0"
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
       >
         <AppFooter />
-      </NLayoutFooter>
-    </NLayout>
+      </ALayoutFooter>
+    </ALayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobileDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </NLayout>
+  </ALayout>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'

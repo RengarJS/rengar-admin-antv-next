@@ -1,14 +1,22 @@
 <template>
-  <NCard>
-    <NButton v-role="'btn0016'" type="primary" @click="handleAdd"> 新增用户</NButton>
-    <NDataTable class="mt-4" :columns :data="tableData" :loading remote :pagination :scroll-x="620"></NDataTable>
+  <ACard>
+    <AButton v-role="'btn0016'" type="primary" @click="handleAdd"> 新增用户</AButton>
+    <ATable
+      class="mt-4"
+      :columns
+      :data-source="tableData"
+      row-key="id"
+      :loading
+      :pagination
+      :scroll="{ x: 620 }"
+    ></ATable>
     <AddOrEditModal v-model:show="showModal" :record @success="getPageList" />
     <PasswordModal v-model:show="showPasswordModal" :record />
-  </NCard>
+  </ACard>
 </template>
 
 <script setup lang="tsx">
-import { NButton, NSpace, NTag, type DataTableColumns } from 'naive-ui'
+import { Button, Space, Tag, type TableProps } from 'antdv-next'
 import { userPageListApi, userDeleteApi } from '@/api/setting/user'
 import { to } from 'await-to-js'
 import AddOrEditModal from './components/AddOrEditModal.vue'
@@ -24,22 +32,25 @@ definePage({
 
 const loading = ref(false)
 const tableData = ref<Api.Setting.User[]>([])
-const columns: DataTableColumns<Api.Setting.User> = [
+const columns: NonNullable<TableProps<Api.Setting.User>['columns']> = [
   {
     title: 'id',
     key: 'id',
+    dataIndex: 'id',
     width: 120,
   },
   {
     title: '账户名',
     key: 'username',
+    dataIndex: 'username',
   },
   {
     title: '状态',
     key: 'status',
+    dataIndex: 'status',
     width: 120,
-    render(row) {
-      return <NTag type={row.status === 1 ? 'success' : 'error'}>{row.status === 1 ? '启用' : '禁用'}</NTag>
+    render(_, row) {
+      return <Tag color={row.status === 1 ? 'success' : 'error'}>{row.status === 1 ? '启用' : '禁用'}</Tag>
     },
   },
   {
@@ -47,30 +58,31 @@ const columns: DataTableColumns<Api.Setting.User> = [
     key: 'operation',
     width: 260,
     fixed: 'right',
-    render(row) {
+    render(_, row) {
       return (
-        <NSpace>
-          <NButton v-role={'btn0017'} type="primary" onClick={() => handleEdit(row)}>
+        <Space>
+          <Button v-role={'btn0017'} type="primary" onClick={() => handleEdit(row)}>
             编辑
-          </NButton>
-          <NButton v-role={'btn0019'} type="primary" onClick={() => handlePassword(row)}>
+          </Button>
+          <Button v-role={'btn0019'} type="primary" onClick={() => handlePassword(row)}>
             修改密码
-          </NButton>
-          <NButton v-role={'btn0018'} type="error" onClick={() => handleDelete(row)}>
+          </Button>
+          <Button v-role={'btn0018'} danger type="primary" onClick={() => handleDelete(row)}>
             删除
-          </NButton>
-        </NSpace>
+          </Button>
+        </Space>
       )
     },
   },
 ]
 
 const pagination = reactive({
-  page: 1,
+  current: 1,
   pageSize: 10,
-  itemCount: 0,
+  total: 0,
+  showSizeChanger: false,
   onChange: (page: number) => {
-    pagination.page = page
+    pagination.current = page
     getPageList()
   },
 })
@@ -79,7 +91,7 @@ async function getPageList() {
   loading.value = true
   const [err, data] = await to(
     userPageListApi({
-      current: pagination.page,
+      current: pagination.current,
       size: pagination.pageSize,
     }),
   )
@@ -89,7 +101,7 @@ async function getPageList() {
     return
   }
   tableData.value = data.records
-  pagination.itemCount = data.total
+  pagination.total = data.total
 }
 
 getPageList()
@@ -108,19 +120,16 @@ function handleEdit(row: Api.Setting.User) {
 }
 
 function handleDelete(data: Api.Setting.User) {
-  const dialogInstance = window.$dialog.warning({
+  window.$modal.confirm({
     title: '温馨提示',
     content: `确定要删除“${data.username}”吗？`,
-    positiveText: '确定',
-    negativeText: '取消',
-    onPositiveClick: async () => {
-      dialogInstance.loading = true
+    okText: '确定',
+    cancelText: '取消',
+    onOk: async () => {
       const [err] = await to(userDeleteApi(data.id))
-      dialogInstance.loading = false
-      if (err) return false
+      if (err) throw err
       window.$message.success('删除成功')
       getPageList()
-      return true
     },
   })
 }

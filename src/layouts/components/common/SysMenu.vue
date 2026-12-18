@@ -1,19 +1,19 @@
 <template>
-  <NMenu
-    v-model:value="value"
-    :mode
-    :options="menus"
-    :collapsed
-    :collapsed-width="appStore.systemConfig.asideCollapseWidth"
-    :children-field="childrenField"
-    :indent="20"
-    responsive
-    @update:value="handleValueChange"
-  ></NMenu>
+  <AMenu
+    :selected-keys="value ? [value] : []"
+    v-model:open-keys="openKeys"
+    :mode="mode === 'horizontal' ? 'horizontal' : 'inline'"
+    :items="menus"
+    :theme="inverted ? 'dark' : appStore.theme"
+    :inline-collapsed="mode !== 'horizontal' && collapsed"
+    :inline-indent="20"
+    @select="handleSelect"
+    class="min-w-0"
+  />
 </template>
 
 <script setup lang="tsx">
-import { type MenuOption } from 'naive-ui'
+import type { MenuProps } from 'antdv-next'
 import { RouterLink } from 'vue-router'
 import type { MenuRoute } from '@/router/utils'
 import MenuIcon from '@/components/MenuIcon/index.vue'
@@ -30,14 +30,28 @@ const {
   mode = 'vertical',
   data,
   collapsed,
+  inverted,
 } = defineProps<{
   mode?: 'horizontal' | 'vertical'
   data: MenuRoute[]
   collapsed?: boolean
+  inverted?: boolean
   childrenField?: string
 }>()
 
 const value = defineModel<string>('active')
+
+const openKeys = ref<string[]>([])
+watch(
+  value,
+  (path) => {
+    if (!path || mode === 'horizontal') return
+    const ancestors = path.split('/').filter(Boolean).slice(0, -1)
+    const paths = ancestors.map((_, index) => '/' + ancestors.slice(0, index + 1).join('/'))
+    openKeys.value = [...new Set([...openKeys.value, ...paths])]
+  },
+  { immediate: true },
+)
 
 const menus = computed(() => {
   return generateMenus(data)
@@ -59,18 +73,15 @@ function renderLabel(route: MenuRoute) {
   )
 }
 
-function generateMenus(routes: MenuRoute[]): MenuOption[] {
+function generateMenus(routes: MenuRoute[]): NonNullable<MenuProps['items']> {
   return routes.map((route) => {
-    const menuOption: MenuOption = {
-      label: () => renderLabel(route),
+    const menuOption: NonNullable<MenuProps['items']>[number] = {
+      label: renderLabel(route),
       key: route.path,
-      icon: () => {
-        return <MenuIcon options={route.meta}></MenuIcon>
-      },
-      meta: route.meta,
+      icon: <MenuIcon options={route.meta} />,
     }
 
-    if (route.children && route.children.length > 0) {
+    if (childrenField === 'children' && route.children && route.children.length > 0) {
       menuOption.children = generateMenus(route.children)
     }
 
@@ -78,8 +89,9 @@ function generateMenus(routes: MenuRoute[]): MenuOption[] {
   })
 }
 
-function handleValueChange(val: string) {
-  emit('change', val)
+function handleSelect({ key }: { key: string | number }) {
+  value.value = String(key)
+  emit('change', String(key))
 }
 </script>
 

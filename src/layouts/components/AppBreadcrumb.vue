@@ -1,14 +1,14 @@
 <template>
-  <NBreadcrumb>
-    <NBreadcrumbItem v-for="item in breadcrumb" :clickable="false" :key="item.name ?? item.path">
+  <ABreadcrumb>
+    <ABreadcrumbItem v-for="item in breadcrumb" :key="item.name ?? item.path">
       <div class="flex items-center gap-1">
-        <NIcon>
+        <span class="inline-flex">
           <MenuIcon :options="item.meta"></MenuIcon>
-        </NIcon>
+        </span>
         <span> {{ item.meta.title }}</span>
       </div>
-    </NBreadcrumbItem>
-  </NBreadcrumb>
+    </ABreadcrumbItem>
+  </ABreadcrumb>
 </template>
 
 <script setup lang="ts">

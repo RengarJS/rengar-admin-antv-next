@@ -1,7 +1,7 @@
 // 初始版本设为空，将在 mounted 时从 version.json 获取
-import { NButton, useNotification } from 'naive-ui'
+import { App, Button } from 'antdv-next'
 export function useUpdateChecker(time = 1000 * 60 * 5) {
-  const notification = useNotification()
+  const { notification } = App.useApp()
   let currentVersion = ''
   let timer: any = null
 
@@ -30,12 +30,12 @@ export function useUpdateChecker(time = 1000 * 60 * 5) {
   function openDiaLog() {
     notification.info({
       title: '温馨提示',
-      content: '检测到新版本，是否刷新页面？',
-      action: () => {
+      description: '检测到新版本，是否刷新页面？',
+      actions: () => {
         return (
-          <NButton block type="info" onClick={() => refreshPage()}>
+          <Button block type="primary" onClick={() => refreshPage()}>
             刷新
-          </NButton>
+          </Button>
         )
       },
     })

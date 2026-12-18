@@ -1,10 +1,13 @@
 <template>
-  <NDropdown trigger="hover" :options="options" @select="handleSelect">
+  <ADropdown
+    :trigger="appStore.isMobile ? ['click'] : ['hover']"
+    :menu="{ items: options, onClick: ({ key }) => handleSelect(String(key)) }"
+  >
     <div class="flex cursor-pointer items-center gap-2 rounded-2xl px-2 py-1 hover:text-primary">
       <div class="i-line-md:account text-xl"></div>
       <span v-if="!appStore.isMobile" class="max-w-[120px] truncate text-base">{{ authStore.user?.username }}</span>
     </div>
-  </NDropdown>
+  </ADropdown>
 
   <PasswordModal v-model:show="showModal" />
 </template>
@@ -49,19 +52,16 @@ const { routerReplaceToLogin } = useRouterHook()
 
 const router = useRouter()
 function handleLoginOut() {
-  const dialogInstance = window.$dialog.warning({
+  window.$modal.confirm({
     title: '温馨提示',
     content: '确定要退出登录吗？',
-    positiveText: '确定',
-    negativeText: '取消',
-    onPositiveClick: async () => {
-      dialogInstance.loading = true
+    okText: '确定',
+    cancelText: '取消',
+    onOk: async () => {
       const [err] = await to(authStore.authLoginOutAction())
-      dialogInstance.loading = false
-      if (err) return false
+      if (err) throw err
       window.$message.success('退出登录成功')
       routerReplaceToLogin(router.currentRoute.value.fullPath)
-      return true
     },
   })
 }

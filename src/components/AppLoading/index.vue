@@ -16,15 +16,9 @@
 </template>
 
 <script setup lang="ts">
-import { userConfig } from '@/config/app'
-let primaryColor = ''
-const appStr = localStorage.getItem('app')
-if (appStr) {
-  const app = JSON.parse(appStr)
-  primaryColor = app.themeOverrides.common.primaryColor
-} else {
-  primaryColor = userConfig.primaryColor
-}
+import { getSavedPrimaryColor } from '@/utils/theme'
+
+const primaryColor = getSavedPrimaryColor()
 </script>
 
 <style scoped></style>

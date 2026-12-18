@@ -2,7 +2,7 @@
 
 ## 项目概况
 
-- 本项目是 Vue 3、TypeScript、Vite、Naive UI、Pinia 和 UnoCSS 构建的后台管理模板。保持模板通用、轻量，避免引入不必要的业务逻辑和依赖。
+- 本项目是 Vue 3、TypeScript、Vite、Antdv Next、Pinia 和 UnoCSS 构建的后台管理模板。保持模板通用、轻量，避免引入不必要的业务逻辑和依赖。
 - 使用 pnpm 管理依赖，`packages/*` 是 workspace 本地包；修改依赖时同步维护 `pnpm-lock.yaml`。
 - `src/views` 为页面，`src/components` 为公共组件，`src/layouts` 为布局，`src/router` 为路由和守卫，`src/stores` 为状态，`src/api` 为接口，`src/hooks` 和 `src/utils` 为共享逻辑。
 - `build/` 存放 Vite 插件及代理配置，`env/` 存放环境配置，`deploy/` 存放部署脚本、Dockerfile 和 Nginx 配置。
@@ -15,11 +15,12 @@
 - 优先复用现有组件、工具和 workspace 包；修改公共逻辑时考虑其调用方，不要顺手改动无关功能。
 - 不要提交 `node_modules`、`dist`、缓存或本地环境文件。`env/.env.production` 等环境文件被忽略，可能包含凭据；不要输出、提交或复制其中的敏感值。
 
-## 自动导入
+## Antdv Next 组件与自动导入
 
 - 自动导入配置见 `build/plugins/auto-import.ts`，具体可用名称以生成的 `typings/app/auto-imports.d.ts` 和当前配置为准。Vue 常用 API（如 `ref`、`reactive`、`computed`、`watch`、生命周期钩子）、Pinia API（如 `defineStore`、`storeToRefs`）、Vue Router API（如 `useRouter`、`useRoute`、`definePage`）无需手动导入。
-- Naive UI 的 `useDialog`、`useMessage`、`useNotification`、`useLoadingBar` 已自动导入；其他 Naive UI 函数和类型按需显式导入，不要假设整个库都自动导入。
-- 模板中使用的 Naive UI 组件、`src/components/` 下可被组件插件识别的组件，以及符合 `IconsResolver` 命名规则的图标组件会自动解析；可参考生成的 `typings/app/components.d.ts`。`RouterView`、`RouterLink` 由路由插件提供。脚本中直接引用组件、类型或其他第三方库时，先确认对应自动导入支持，否则显式导入。
+- Antdv Next 组件通过官方 `AntdvNextResolver` 自动解析，模板统一使用 `AButton`、`AForm`、`ATable` 等 PascalCase 名称。脚本和 TSX 中直接引用的组件、类型及 API 应从 `antdv-next` 显式导入。
+- 全局 UI 服务由 `AppProvider` 内的 `App.useApp()` 初始化。使用 `window.$message`、`window.$modal`、`window.$notification`。确认框使用 `$modal.confirm` 的 `onOk` 返回 Promise，保持异步 loading 和失败时的弹窗状态；路由顶部进度条使用 `window.$loadingBar`。
+- 模板中使用的 Antdv Next 组件、`src/components/` 下可被组件插件识别的组件，以及符合 `IconsResolver` 命名规则的图标组件会自动解析；可参考生成的 `typings/app/components.d.ts`。`RouterView`、`RouterLink` 由路由插件提供。脚本中直接引用组件、类型或其他第三方库时，先确认对应自动导入支持，否则显式导入。
 - 项目的 API、store、hooks 和工具函数没有统一配置为自动导入，需要按实际模块导入。不要手工修改自动生成的声明文件，也不要为了消除已有显式导入而批量改动无关代码。
 
 ## 受保护的文件
@@ -39,7 +40,8 @@
 - 页面布局和常规样式优先使用 UnoCSS 类，先检查 `uno.config.ts` 和 `packages/unocss/index.ts` 中已有的预设与快捷类；复杂选择器、动画或 UnoCSS 不便表达的样式可以使用局部 CSS。
 - 常用自定义快捷类：`flex-center` 同时居中，`flex-center-x` 为 `flex items-center`，`flex-center-y` 为 `flex justify-center`，`flex-y` 为纵向 flex；`absolute-center-x`、`absolute-center-y`、`absolute-center` 用于绝对定位居中，`absolute-full` 用于绝对定位铺满，`hidden-scrollbar` 隐藏滚动条。使用时按其实际定义选择，不要根据类名推断方向。
 - 自定义 `h-<数字>dvh`、`w-<数字>dvw` 以及 `h-screen`、`w-screen`、`size-screen` 提供动态视口单位及传统视口单位回退；主题色支持 `primary` 系列类。避免运行时拼接无法被 UnoCSS 扫描的类名。
-- 使用 Naive UI 的主题及组件语义色处理文字、背景、边框和状态；自定义界面优先复用现有主题变量及 UnoCSS 类，如 `text-primary`、`bg-primary-*` 或 `var(--color-primary)`。主色可由用户切换，`src/utils/theme.ts` 会同步 CSS 变量与 Naive UI 主题，因此不要把默认主色硬编码到新界面中。
+- 使用 Antdv Next 的主题及组件语义色处理文字、背景、边框和状态；自定义界面优先复用现有主题变量及 UnoCSS 类，如 `text-primary`、`bg-primary-*` 或 `var(--color-primary)`。主色可由用户切换，`src/stores/modules/app.ts` 管理主色，`AppProvider` 同步 Antdv Next 主题 token，`src/utils/theme.ts` 同步 UnoCSS 颜色变量，因此不要把默认主色硬编码到新界面中。
+- 优先使用 Antdv Next 的组件主题 token 和 CSS 语义变量，如 `var(--ant-color-text)`、`var(--ant-color-bg-container)`、`var(--ant-color-border-secondary)`。
 - 浅色、深色及系统主题由 `src/components/AppProvider/index.vue` 和 `src/stores/modules/app.ts` 管理。新增样式应检查两种主题下的文字、背景、边框和交互状态；需要固定颜色时确认其语义及对比度，不要假定背景始终为白色。
 - 图标优先复用项目现有 Iconify 图标和 `SvgIcon` 组件：`icon="mdi:home"` 使用 Iconify 名称；静态图标也可使用 UnoCSS 的 `i-集合:图标` 类。菜单元数据参考相邻页面的 `icon` 或 `localIcon`，由 `MenuIcon` 渲染。
 - 本地 SVG 放在 `src/assets/svg-icons/`，通过 `i-local-文件名` 使用；加载和 safelist 配置见 `uno.config.ts`。动态传入的图标类需确认 UnoCSS 能生成对应样式，避免在运行时拼接无法扫描到的类名。保持图标大小、颜色和交互反馈与周边界面一致。

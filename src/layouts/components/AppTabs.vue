@@ -4,7 +4,7 @@
       <div
         v-if="showBack"
         class="back-container h-full flex-center-x cursor-pointer gap-2 px-3 hover:bg-gray-100 dark:hover:bg-gray-800"
-        style="border-right: solid 1px var(--n-border-color)"
+        style="border-right: solid 1px var(--ant-color-border-secondary)"
         @click="handleBack"
       >
         <IMaterialSymbolsArrowBackIosNew></IMaterialSymbolsArrowBackIosNew>
@@ -33,14 +33,10 @@
           ]"
           :ref="(el) => setItemRef(el as HTMLElement, item.fullPath)"
           @click="handleJump(item.fullPath)"
-          @contextmenu.prevent="handleRightClick(item.fullPath)"
         >
-          <NDropdown
-            trigger="manual"
-            :options="renderOptions(item, index)"
-            :show="dropdownVisible[item.fullPath]"
-            :on-clickoutside="handleCloseDropdown"
-            @select="(key) => handleSelect(key, item)"
+          <ADropdown
+            :trigger="['contextmenu']"
+            :menu="{ items: renderOptions(item, index), onClick: ({ key }) => handleSelect(String(key), item) }"
           >
             <div
               class="flex items-center gap-2 rounded-lg px-3 py-1"
@@ -54,20 +50,21 @@
                 @click.stop="tabStore.removeTabsAction(item)"
               ></div>
             </div>
-          </NDropdown>
+          </ADropdown>
         </div>
       </TransitionGroup>
     </VueDraggable>
 
-    <div class="h-full flex items-center gap-4 px-4 text-lg" style="border-left: solid 1px var(--n-border-color)">
-      <NTooltip v-if="isPc" placement="bottom">
-        <template #trigger>
-          <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="appStore.refreshRouterView">
-            <div class="i-ooui-reload"></div>
-          </div>
-        </template>
-        <span>刷新</span>
-      </NTooltip>
+    <div
+      class="h-full flex items-center gap-4 px-4 text-lg"
+      style="border-left: solid 1px var(--ant-color-border-secondary)"
+    >
+      <ATooltip v-if="isPc" placement="bottom">
+        <template #title><span>刷新</span></template>
+        <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="appStore.refreshRouterView">
+          <div class="i-ooui-reload"></div>
+        </div>
+      </ATooltip>
       <div
         v-else
         class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary"
@@ -76,15 +73,13 @@
         <div class="i-ooui-reload"></div>
       </div>
 
-      <NTooltip v-if="isPc" placement="bottom">
-        <template #trigger>
-          <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="toggle">
-            <div v-if="isFullscreen" class="i-ooui-exit-fullscreen"></div>
-            <div v-else class="i-ooui-full-screen"></div>
-          </div>
-        </template>
-        <span>内容全屏</span>
-      </NTooltip>
+      <ATooltip v-if="isPc" placement="bottom">
+        <template #title><span>内容全屏</span></template>
+        <div class="flex-center cursor-pointer rounded-sm p-1 hover:text-primary" @click="toggle">
+          <div v-if="isFullscreen" class="i-ooui-exit-fullscreen"></div>
+          <div v-else class="i-ooui-full-screen"></div>
+        </div>
+      </ATooltip>
     </div>
   </div>
 </template>
@@ -93,7 +88,7 @@
 import { useTabStore, useAppStore } from '@/stores'
 import { useWindowSize, useDebounceFn, useFullscreen } from '@vueuse/core'
 import { VueDraggable } from 'vue-draggable-plus'
-import type { DropdownOption } from 'naive-ui'
+import type { MenuProps } from 'antdv-next'
 import type { Directive } from 'vue'
 
 const route = useRoute()
@@ -180,57 +175,40 @@ const vDragscroll: Directive<DragScrollHTMLElement> = {
 const tabStore = useTabStore()
 const { tabsList } = storeToRefs(tabStore)
 
-function renderOptions(tab: App.Tab, index: number): DropdownOption[] {
+function renderOptions(tab: App.Tab, index: number): NonNullable<MenuProps['items']> {
   return [
     {
       label: '关闭',
       key: 'closeCurrent',
-      icon: () => <div class="i-ant-design:close-outlined"> </div>,
+      icon: <div class="i-ant-design:close-outlined"> </div>,
       disabled: Boolean(tab.fixedInTab),
     },
     {
       label: '关闭其它',
       key: 'closeOther',
-      icon: () => <div class="i-ant-design:column-width-outlined"> </div>,
+      icon: <div class="i-ant-design:column-width-outlined"> </div>,
     },
     {
       label: '关闭左侧',
       key: 'closeLeft',
-      icon: () => <div class="i-mdi:format-horizontal-align-left"> </div>,
+      icon: <div class="i-mdi:format-horizontal-align-left"> </div>,
       disabled: index === 0,
     },
     {
       label: '关闭右侧',
       key: 'closeRight',
-      icon: () => <div class="i-mdi:format-horizontal-align-right"> </div>,
+      icon: <div class="i-mdi:format-horizontal-align-right"> </div>,
       disabled: index === tabsList.value.length - 1,
     },
     {
       label: '关闭所有',
       key: 'closeAll',
-      icon: () => <div class="i-ant-design:line-outlined"> </div>,
+      icon: <div class="i-ant-design:line-outlined"> </div>,
     },
   ]
 }
 
-const dropdownVisible = reactive<Record<string, boolean>>({})
-
-function handleCloseDropdown() {
-  // 隐藏其他下拉菜单
-  Object.keys(dropdownVisible).forEach((key) => {
-    dropdownVisible[key] = false
-  })
-}
-
-function handleRightClick(fullPath: string) {
-  handleCloseDropdown()
-
-  // 显示当前下拉菜单
-  dropdownVisible[fullPath] = true
-}
-
 function handleSelect(key: string, tab: App.Tab) {
-  handleCloseDropdown()
   switch (key) {
     case 'closeCurrent':
       tabStore.removeTabsAction(tab)

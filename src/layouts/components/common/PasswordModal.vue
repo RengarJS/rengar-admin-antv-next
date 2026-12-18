@@ -1,25 +1,33 @@
 <template>
-  <NModal
-    v-model:show="show"
-    preset="dialog"
-    positive-text="确定"
-    negative-text="取消"
-    :loading
+  <AModal
+    v-model:open="show"
+    ok-text="确定"
+    cancel-text="取消"
+    :confirm-loading="loading"
+    destroy-on-hidden
     title="修改密码"
-    @positive-click="handleSubmit"
+    @ok="handleSubmit"
   >
-    <NForm :model="formValue" :rules label-placement="left" ref="formRef" label-width="auto" class="py-8">
-      <NFormItem path="oldPassword" label="旧密码">
-        <NInput v-model:value="formValue.oldPassword" type="password" placeholder="请输入旧密码" />
-      </NFormItem>
-      <NFormItem path="newPassword" label="新密码">
-        <NInput v-model:value="formValue.newPassword" type="password" placeholder="请输入新密码" />
-      </NFormItem>
-      <NFormItem path="confirmPassword" label="确认密码">
-        <NInput v-model:value="formValue.confirmPassword" type="password" placeholder="请再次输入新密码" />
-      </NFormItem>
-    </NForm>
-  </NModal>
+    <AForm
+      :validate-trigger="['change', 'blur']"
+      :model="formValue"
+      :rules
+      layout="horizontal"
+      :label-col="{ flex: '90px' }"
+      ref="formRef"
+      class="py-8"
+    >
+      <AFormItem name="oldPassword" label="旧密码">
+        <AInputPassword v-model:value="formValue.oldPassword" placeholder="请输入旧密码" />
+      </AFormItem>
+      <AFormItem name="newPassword" label="新密码">
+        <AInputPassword v-model:value="formValue.newPassword" placeholder="请输入新密码" />
+      </AFormItem>
+      <AFormItem name="confirmPassword" label="确认密码">
+        <AInputPassword v-model:value="formValue.confirmPassword" placeholder="请再次输入新密码" />
+      </AFormItem>
+    </AForm>
+  </AModal>
 </template>
 
 <script setup lang="ts">
@@ -28,36 +36,41 @@ import { to } from 'await-to-js'
 import { useRouterHook } from '@/hooks/router'
 import { useLoading } from '@/hooks/loading'
 import { useAuthStore } from '@/stores'
-import type { FormInst, FormRules } from 'naive-ui'
+import type { FormInstance, FormProps } from 'antdv-next'
 
 const show = defineModel<boolean>('show', {
   required: true,
 })
 
-const rules: FormRules = {
-  oldPassword: {
-    required: true,
-    message: '请输入旧密码',
-    trigger: ['blur', 'input'],
-  },
-  newPassword: {
-    required: true,
-    message: '请输入新密码',
-    trigger: ['blur', 'input'],
-  },
-  confirmPassword: {
-    required: true,
-    validator: (_, value: string) => {
-      if (!value) {
-        return new Error('请再次输入新密码')
-      }
-      if (value !== formValue.newPassword) {
-        return new Error('两次输入的密码不一致')
-      }
-      return true
+const rules: NonNullable<FormProps['rules']> = {
+  oldPassword: [
+    {
+      required: true,
+      message: '请输入旧密码',
+      trigger: ['blur', 'change'],
     },
-    trigger: ['blur', 'input'],
-  },
+  ],
+  newPassword: [
+    {
+      required: true,
+      message: '请输入新密码',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  confirmPassword: [
+    {
+      required: true,
+      validator: async (_, value: string) => {
+        if (!value) {
+          throw new Error('请再次输入新密码')
+        }
+        if (value !== formValue.newPassword) {
+          throw new Error('两次输入的密码不一致')
+        }
+      },
+      trigger: ['blur', 'change'],
+    },
+  ],
 }
 
 const formValue = reactive({
@@ -65,7 +78,7 @@ const formValue = reactive({
   newPassword: '',
   confirmPassword: '',
 })
-const formRef = useTemplateRef<FormInst>('formRef')
+const formRef = useTemplateRef<FormInstance>('formRef')
 
 const { loading, startLoading, endLoading } = useLoading()
 const { routerReplaceToLogin } = useRouterHook()
@@ -88,6 +101,7 @@ async function handleSubmit() {
   window.$message.success('修改密码成功，请重新登录')
   authStore.reset()
   routerReplaceToLogin(router.currentRoute.value.fullPath)
+  show.value = false
   return true
 }
 </script>

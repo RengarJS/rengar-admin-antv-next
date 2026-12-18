@@ -1,7 +1,7 @@
 <template>
-  <NCard class="h-full">
-    <iframe src="https://ashuicoder.github.io/naive-ui-components/" class="size-full"></iframe>
-  </NCard>
+  <ACard class="h-full">
+    <iframe src="https://cn.vuejs.org/" class="size-full"></iframe>
+  </ACard>
 </template>
 
 <script setup lang="ts">

@@ -1,18 +1,19 @@
 <template>
-  <NMenu
-    v-model:value="value"
-    :options="menus"
-    :inverted="appStore.userConfig.invertedAside"
-    :indent="20"
-    responsive
-    :collapsed
-    :collapsed-width="appStore.systemConfig.asideCollapseWidth"
-    @update:value="handleValueChange"
-  ></NMenu>
+  <AMenu
+    :selected-keys="value ? [value] : []"
+    v-model:open-keys="openKeys"
+    mode="inline"
+    :items="menus"
+    :theme="appStore.userConfig.invertedAside ? 'dark' : appStore.theme"
+    :inline-collapsed="collapsed"
+    :inline-indent="20"
+    @select="handleSelect"
+    class="min-w-0"
+  />
 </template>
 
 <script setup lang="tsx">
-import { type MenuOption } from 'naive-ui'
+import type { MenuProps } from 'antdv-next'
 import { RouterLink } from 'vue-router'
 import type { MenuRoute } from '@/router/utils'
 import MenuIcon from '@/components/MenuIcon/index.vue'
@@ -29,6 +30,18 @@ const { data } = defineProps<{
 }>()
 
 const value = defineModel<string>('active')
+
+const openKeys = ref<string[]>([])
+watch(
+  value,
+  (path) => {
+    if (!path) return
+    const ancestors = path.split('/').filter(Boolean).slice(0, -1)
+    const paths = ancestors.map((_, index) => '/' + ancestors.slice(0, index + 1).join('/'))
+    openKeys.value = [...new Set([...openKeys.value, ...paths])]
+  },
+  { immediate: true },
+)
 
 const menus = computed(() => {
   return generateMenus(data)
@@ -50,15 +63,12 @@ function renderLabel(route: MenuRoute) {
   )
 }
 
-function generateMenus(routes: MenuRoute[]): MenuOption[] {
+function generateMenus(routes: MenuRoute[]): NonNullable<MenuProps['items']> {
   return routes.map((route) => {
-    const menuOption: MenuOption = {
-      label: () => renderLabel(route),
+    const menuOption: NonNullable<MenuProps['items']>[number] = {
+      label: renderLabel(route),
       key: route.path,
-      icon: () => {
-        return <MenuIcon options={route.meta} class="text-2xl"></MenuIcon>
-      },
-      meta: route.meta,
+      icon: <MenuIcon options={route.meta} class="text-2xl" />,
     }
 
     if (route.children && route.children.length > 0) {
@@ -69,8 +79,9 @@ function generateMenus(routes: MenuRoute[]): MenuOption[] {
   })
 }
 
-function handleValueChange(val: string) {
-  emit('change', val)
+function handleSelect({ key }: { key: string | number }) {
+  value.value = String(key)
+  emit('change', String(key))
 }
 </script>
 

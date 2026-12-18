@@ -1,38 +1,30 @@
 <template>
-  <NModal
-    v-model:show="show"
-    preset="card"
-    embedded
-    title="搜索"
-    :bordered="false"
-    style="width: 100%; max-width: 600px; position: fixed; top: 20px; left: 0; right: 0; margin: 0 auto"
-  >
+  <AModal v-model:open="show" title="搜索" :width="600" :style="{ top: '20px' }">
     <div ref="modalRef">
-      <NInput
-        clearable
+      <AInput
+        allow-clear
         size="large"
         v-model:value="searchContent"
         placeholder="搜索菜单页面"
         @keypress.enter="handleEnter"
         @keydown="handleKeyDown"
         @blur="isComposing = false"
-      ></NInput>
+      ></AInput>
 
       <div v-if="!searchContent && searchHistoryMenus.length" class="mt-6">
         <div class="flex items-center justify-between">
           <div>历史记录</div>
           <div class="text-gray-400">
-            <NButton text size="small" type="primary" @click="menuStore.clearSearchHistoryMenus"> 清空 </NButton>
+            <AButton size="small" type="link" @click="menuStore.clearSearchHistoryMenus"> 清空 </AButton>
           </div>
         </div>
-        <NCard
+        <ACard
           v-for="(route, index) in searchHistoryMenus"
-          :ref="(el) => setCardRef(el as CardInst, index)"
           size="small"
           hoverable
           :key="route.path"
           class="mt-3 cursor-pointer"
-          :content-class="computedContentClass(index)"
+          :class="{ 'search-active': activeIndex === index }"
           @click="handleClick(route)"
         >
           <div class="flex items-center gap-3 text-base">
@@ -42,19 +34,17 @@
           </div>
 
           <div @click.stop="menuStore.removeSearchHistoryMenu(route)" class="i-ant-design:close-outlined"></div>
-        </NCard>
+        </ACard>
       </div>
-      <NEmpty v-if="!searchHistoryMenus.length && !searchRoutes.length" description="暂无数据" class="mt-6"></NEmpty>
+      <AEmpty v-if="!searchHistoryMenus.length && !searchRoutes.length" description="暂无数据" class="mt-6"></AEmpty>
       <div v-if="searchRoutes.length" class="mt-6">
-        <NCard
+        <ACard
           v-for="(route, index) in searchRoutes"
-          :ref="(el) => setCardRef(el as CardInst, index)"
           size="small"
           hoverable
           :key="route.path"
-          :class="[index > 0 ? 'mt-3' : '']"
           class="cursor-pointer"
-          :content-class="computedContentClass(index)"
+          :class="{ 'mt-3': index > 0, 'search-active': activeIndex === index }"
           @click="handleClick(route)"
         >
           <div class="flex items-center gap-3 text-base">
@@ -64,7 +54,7 @@
           </div>
 
           <div class="i-ant-design:enter-outlined"></div>
-        </NCard>
+        </ACard>
       </div>
     </div>
 
@@ -90,7 +80,7 @@
         <div>关闭</div>
       </div>
     </template>
-  </NModal>
+  </AModal>
 </template>
 
 <script setup lang="ts">
@@ -98,9 +88,6 @@ import { useMenuStore } from '@/stores'
 import { getMenuLeaves } from '@/stores/modules/menu'
 import type { MenuRoute } from '@/router/utils'
 import { useMagicKeys, whenever } from '@vueuse/core'
-import type { NCard } from 'naive-ui'
-
-type CardInst = InstanceType<typeof NCard>
 
 const show = defineModel<boolean>('show', {
   required: true,
@@ -112,7 +99,6 @@ const { menuRoutes, searchHistoryMenus } = storeToRefs(menuStore)
 
 const searchContent = ref('')
 const activeIndex = ref(-1) // 修改默认值为-1，表示无选中项
-const cardRefs = ref<CardInst[]>([])
 
 let isComposing = false
 function handleKeyDown(e: KeyboardEvent) {
@@ -127,7 +113,7 @@ const {
 } = useMagicKeys({
   passive: false,
   onEventFired(e) {
-    if (['ArrowUp', 'ArrowDown', 'Enter', 'Delete'].includes(e.key) && e.type === 'keydown') {
+    if (show.value && ['ArrowUp', 'ArrowDown', 'Enter', 'Delete'].includes(e.key) && e.type === 'keydown') {
       e.preventDefault()
     }
   },
@@ -135,7 +121,7 @@ const {
 
 // 监听上下箭头键
 whenever(ArrowUp!, () => {
-  if (isComposing) {
+  if (!show.value || isComposing) {
     return
   }
   if (searchContent.value && searchRoutes.value.length > 0) {
@@ -148,7 +134,7 @@ whenever(ArrowUp!, () => {
 })
 
 whenever(ArrowDown!, () => {
-  if (isComposing) {
+  if (!show.value || isComposing) {
     return
   }
   if (searchContent.value && searchRoutes.value.length > 0) {
@@ -162,7 +148,7 @@ whenever(ArrowDown!, () => {
 
 // 监听 Enter 键
 whenever(Enter!, () => {
-  if (isComposing) {
+  if (!show.value || isComposing) {
     return
   }
   if (searchContent.value && searchRoutes.value.length > 0) {
@@ -186,7 +172,7 @@ whenever(Enter!, () => {
 
 // 监听 Delete 键，只在历史记录模式下有效
 whenever(DeleteKey!, () => {
-  if (isComposing) {
+  if (!show.value || isComposing) {
     return
   }
   if (!searchContent.value && searchHistoryMenus.value.length > 0 && activeIndex.value >= 0) {
@@ -217,12 +203,6 @@ function handleRemove(route: MenuRoute) {
 }
 
 const router = useRouter()
-
-function setCardRef(el: CardInst | null, index: number) {
-  if (!cardRefs.value[index]) {
-    cardRefs.value[index] = el as never
-  }
-}
 
 function handleEnter() {
   if (searchContent.value && searchRoutes.value.length > 0) {
@@ -267,14 +247,6 @@ const searchRoutes = computed(() => {
   return result
 })
 
-function computedContentClass(index: number) {
-  const classes = [
-    'flex items-center justify-between',
-    index === activeIndex.value ? 'bg-primary/20 dark:bg-primary/30 p-3 rounded' : '',
-  ]
-  return classes.filter(Boolean).join(' ')
-}
-
 watch(show, (value) => {
   if (!value) {
     nextTick(() => {
@@ -310,4 +282,13 @@ watch(
 )
 </script>
 
-<style scoped></style>
+<style scoped>
+:deep(.ant-card-body) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.search-active {
+  background: var(--ant-color-primary-bg);
+}
+</style>

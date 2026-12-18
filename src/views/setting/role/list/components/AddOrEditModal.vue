@@ -1,33 +1,42 @@
 <template>
-  <NModal
-    v-model:show="show"
-    preset="dialog"
+  <AModal
+    v-model:open="show"
     :title="record ? '编辑角色' : '新增角色'"
-    positive-text="确定"
-    negative-text="取消"
-    :loading
-    @after-enter="handleOpen"
-    @after-leave="handleClose"
-    @positive-click="handleSubmit"
+    ok-text="确定"
+    cancel-text="取消"
+    :confirm-loading="loading"
+    destroy-on-hidden
+    :after-open-change="(open: boolean) => open && handleOpen()"
+    :after-close="handleClose"
+    @ok="handleSubmit"
   >
-    <NForm ref="formRef" :model="formData" :rules class="my-8" size="small" label-placement="left" label-width="auto">
-      <NFormItem label="角色名称" path="name">
-        <NInput v-model:value="formData.name" placeholder="角色名称" />
-      </NFormItem>
+    <AForm
+      :validate-trigger="['change', 'blur']"
+      ref="formRef"
+      :model="formData"
+      :rules
+      class="my-8"
+      size="small"
+      layout="horizontal"
+      :label-col="{ flex: '90px' }"
+    >
+      <AFormItem label="角色名称" name="name">
+        <AInput v-model:value="formData.name" placeholder="角色名称" />
+      </AFormItem>
 
-      <NFormItem label="状态" path="status">
-        <NRadioGroup v-model:value="formData.status">
-          <NRadio :value="1">启用</NRadio>
-          <NRadio :value="0">禁用</NRadio>
-        </NRadioGroup>
-      </NFormItem>
-    </NForm>
-  </NModal>
+      <AFormItem label="状态" name="status">
+        <ARadioGroup v-model:value="formData.status">
+          <ARadio :value="1">启用</ARadio>
+          <ARadio :value="0">禁用</ARadio>
+        </ARadioGroup>
+      </AFormItem>
+    </AForm>
+  </AModal>
 </template>
 
 <script setup lang="tsx">
 import { roleAddApi, roleEditApi } from '@/api/setting/role'
-import { type FormRules, type FormInst } from 'naive-ui'
+import { type FormProps, type FormInstance } from 'antdv-next'
 import { to } from 'await-to-js'
 
 const show = defineModel<boolean>('show', {
@@ -48,9 +57,9 @@ const formData = ref<Api.Setting.Role>({
   status: 1,
 })
 
-const formRef = useTemplateRef<FormInst>('formRef')
-const rules: FormRules = {
-  name: [{ required: true, message: '请输入角色名称', trigger: ['blur', 'input'] }],
+const formRef = useTemplateRef<FormInstance>('formRef')
+const rules: NonNullable<FormProps['rules']> = {
+  name: [{ required: true, message: '请输入角色名称', trigger: ['blur', 'change'] }],
   status: [{ required: true, message: '请选择状态', type: 'number', trigger: ['blur', 'change'] }],
 }
 
@@ -78,6 +87,7 @@ async function handleSubmit() {
   if (err) return false
   window.$message?.success(`${record ? '编辑' : '新增'}成功`)
   emit('success')
+  show.value = false
   return true
 }
 </script>

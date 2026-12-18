@@ -45,23 +45,16 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/docs/antdv-next/': RouteRecordInfo<
+      '/docs/antdv-next/',
+      '/docs/antdv-next',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/docs/es-toolkit/': RouteRecordInfo<
       '/docs/es-toolkit/',
       '/docs/es-toolkit',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/docs/naive-ui/': RouteRecordInfo<
-      '/docs/naive-ui/',
-      '/docs/naive-ui',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/docs/naive-ui-components/': RouteRecordInfo<
-      '/docs/naive-ui-components/',
-      '/docs/naive-ui-components',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -202,9 +195,8 @@ declare module 'vue-router/auto-routes' {
     }
     'src/views/docs/_parent.vue': {
       routes:
+        | '/docs/antdv-next/'
         | '/docs/es-toolkit/'
-        | '/docs/naive-ui-components/'
-        | '/docs/naive-ui/'
         | '/docs/pinia/'
         | '/docs/pnpm/'
         | '/docs/rengar-admin/'
@@ -217,25 +209,17 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/views/docs/antdv-next/index.vue': {
+      routes:
+        | '/docs/antdv-next/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/views/docs/es-toolkit/index.vue': {
       routes:
         | '/docs/es-toolkit/'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/views/docs/naive-ui/index.vue': {
-      routes:
-        | '/docs/naive-ui/'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/views/docs/naive-ui-components/index.vue': {
-      routes:
-        | '/docs/naive-ui-components/'
       views:
         | never
       pathParamNames:

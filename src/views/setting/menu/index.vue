@@ -1,110 +1,132 @@
 <template>
   <div>
-    <NGrid cols="1 800:2 1200:3" :x-gap="16" :y-gap="16">
-      <NGridItem>
-        <NSpin :show="menuLoading">
-          <NCard title="菜单管理" size="small">
-            <template #header-extra>
-              <NButton v-role="'btn0001'" type="primary" size="small" @click="handleAddMenu(1)">添加顶级菜单</NButton>
+    <div class="menu-grid grid gap-4">
+      <div class="min-w-0">
+        <ASpin :spinning="menuLoading">
+          <ACard title="菜单管理" size="small">
+            <template #extra>
+              <AButton v-role="'btn0001'" type="primary" size="small" @click="handleAddMenu(1)">添加顶级菜单</AButton>
             </template>
 
             <div class="my-4">
-              <NInput v-model:value="pattern" placeholder="搜索菜单" />
+              <AInput v-model:value="pattern" placeholder="搜索菜单" />
             </div>
 
-            <NTree
-              v-model:selected-keys="selectedKeys"
-              :data="menuTree"
-              :pattern
-              block-line
-              label-field="name"
-              key-field="id"
-              :render-suffix="renderSuffix"
-              :show-irrelevant-nodes="true"
-              @update:selected-keys="handleSelect"
+            <ATree
+              :selected-keys="selectedKeys"
+              v-model:expanded-keys="expandedKeys"
+              :tree-data="menuTree"
+              :field-names="{ title: 'name', key: 'id', children: 'children' }"
+              block-node
+              :filter-ant-tree-node="filterNode"
+              @select="handleSelect"
             >
-            </NTree>
-          </NCard>
-        </NSpin>
-      </NGridItem>
+              <template #titleRender="node">
+                <div class="flex items-center justify-between gap-2">
+                  <span>{{ node.name }}</span>
+                  <ASpace>
+                    <span class="text-sm text-primary">{{ node.code }}</span>
+                    <div
+                      class="i-tabler:copy cursor-pointer text-base text-primary"
+                      @click.stop="handleCopy(node.code)"
+                    />
+                  </ASpace>
+                </div>
+              </template>
+            </ATree>
+          </ACard>
+        </ASpin>
+      </div>
 
-      <NGridItem>
-        <NCard size="small" :title="currentMenu?.name">
-          <NAlert v-if="!currentMenu" title="温馨提示" type="info">点击菜单开始</NAlert>
-          <template v-if="currentMenu" #header-extra>
-            <NSpace>
-              <NButton v-role="'btn0002'" type="primary" ghost size="small" @click="handleAddMenu(2)"
-                >添加子菜单</NButton
+      <div class="min-w-0">
+        <ACard size="small" :title="currentMenu?.name">
+          <AAlert v-if="!currentMenu" title="温馨提示" description="点击菜单开始" type="info" />
+          <template v-if="currentMenu" #extra>
+            <ASpace>
+              <AButton v-role="'btn0002'" type="primary" ghost size="small" @click="handleAddMenu(2)"
+                >添加子菜单</AButton
               >
-              <NButton v-role="'btn0003'" type="error" ghost size="small" @click="handleRemoveMenu">删除</NButton>
-            </NSpace>
+              <AButton v-role="'btn0003'" danger type="primary" ghost size="small" @click="handleRemoveMenu"
+                >删除</AButton
+              >
+            </ASpace>
           </template>
 
-          <NForm
+          <AForm
+            :validate-trigger="['change', 'blur']"
             v-if="currentMenu"
             ref="formRef"
             :model="formData"
             :rules
             class="my-4"
             size="small"
-            label-placement="left"
-            label-width="auto"
+            layout="horizontal"
+            :label-col="{ flex: '90px' }"
           >
-            <NFormItem label="菜单名称" path="name">
-              <NInput v-model:value="formData.name" placeholder="菜单名称" />
-            </NFormItem>
-            <NFormItem label="菜单code" path="code">
+            <AFormItem label="菜单名称" name="name">
+              <AInput v-model:value="formData.name" placeholder="菜单名称" />
+            </AFormItem>
+            <AFormItem label="菜单code" name="code">
               <div class="w-full flex items-center gap-4">
-                <NInput v-model:value="formData.code" disabled placeholder="菜单code" class="flex-1" />
+                <AInput v-model:value="formData.code" disabled placeholder="菜单code" class="flex-1" />
                 <div
                   class="i-tabler:copy cursor-pointer text-base text-primary"
                   @click="handleCopy(formData.code)"
                 ></div>
               </div>
-            </NFormItem>
+            </AFormItem>
 
-            <NFormItem label="排序" path="sort">
-              <NInputNumber v-model:value="formData.sort" :min="1" :precision="0" placeholder="序号" />
-            </NFormItem>
+            <AFormItem label="排序" name="sort">
+              <AInputNumber v-model:value="formData.sort" :min="1" :precision="0" placeholder="序号" />
+            </AFormItem>
 
-            <NFormItem label="状态" path="status">
-              <NRadioGroup v-model:value="formData.status">
-                <NRadio :value="1">启用</NRadio>
-                <NRadio :value="0">禁用</NRadio>
-              </NRadioGroup>
-            </NFormItem>
+            <AFormItem label="状态" name="status">
+              <ARadioGroup v-model:value="formData.status">
+                <ARadio :value="1">启用</ARadio>
+                <ARadio :value="0">禁用</ARadio>
+              </ARadioGroup>
+            </AFormItem>
 
-            <NFormItem>
+            <AFormItem>
               <div class="w-full flex-center">
-                <NButton
+                <AButton
                   v-role="'btn0004'"
                   :loading="menuEditLoading"
                   type="primary"
-                  attr-type="submit"
+                  html-type="submit"
                   size="small"
                   @click="handleSubmit"
                   >保存
-                </NButton>
+                </AButton>
               </div>
-            </NFormItem>
-          </NForm>
-        </NCard>
-      </NGridItem>
+            </AFormItem>
+          </AForm>
+        </ACard>
+      </div>
 
-      <NGridItem>
-        <NCard size="small" title="按钮管理">
-          <NAlert v-if="!currentMenu" title="温馨提示" type="info">点击菜单开始</NAlert>
-          <template v-if="currentMenu" #header-extra>
-            <NSpace>
-              <NButton v-role="'btn0006'" type="primary" ghost size="small" @click="handleButtonAdd">添加按钮</NButton>
-            </NSpace>
+      <div class="min-w-0">
+        <ACard size="small" title="按钮管理">
+          <AAlert v-if="!currentMenu" title="温馨提示" description="点击菜单开始" type="info" />
+          <template v-if="currentMenu" #extra>
+            <ASpace>
+              <AButton v-role="'btn0006'" type="primary" ghost size="small" @click="handleButtonAdd">添加按钮</AButton>
+            </ASpace>
           </template>
 
-          <NDataTable v-if="currentMenu" size="small" class="mt-4" :columns :data="buttonList" :loading="buttonLoading">
-          </NDataTable>
-        </NCard>
-      </NGridItem>
-    </NGrid>
+          <ATable
+            v-if="currentMenu"
+            size="small"
+            class="mt-4"
+            :columns
+            :data-source="buttonList"
+            row-key="id"
+            :pagination="false"
+            :loading="buttonLoading"
+          >
+          </ATable>
+        </ACard>
+      </div>
+    </div>
 
     <MenuAddModal v-model:show="showMemuModal" :type="addType" :parent="currentMenu" @success="getMenuTree" />
     <ButtonAddModal
@@ -118,11 +140,12 @@
 
 <script setup lang="tsx">
 import { menuTreeApi, menuEditApi, menuDeleteApi, buttonListApi } from '@/api/setting/menu'
-import { type TreeOption, type FormRules, type FormInst, type DataTableColumns } from 'naive-ui'
+import { Button, Space, Tag, type TreeProps, type FormProps, type FormInstance, type TableProps } from 'antdv-next'
 import { withModifiers } from 'vue'
 import { useClipboard } from '@vueuse/core'
 import { to } from 'await-to-js'
 import { cloneDeep } from 'es-toolkit'
+import { getMenuSearchExpansion } from '@/utils/menu-tree'
 import MenuAddModal from './components/MenuAddModal.vue'
 import ButtonAddModal from './components/ButtonAddModal.vue'
 
@@ -150,22 +173,6 @@ async function getMenuTree() {
 }
 getMenuTree()
 
-function renderSuffix(info: { option: TreeOption; checked: boolean; selected: boolean }) {
-  return (
-    <n-space align="center">
-      <n-text class="text-sm" type="primary">
-        {info.option.code}
-      </n-text>
-      <div
-        class="i-tabler:copy text-base text-primary"
-        onClick={withModifiers(() => {
-          handleCopy(info.option.code as string)
-        }, ['stop'])}
-      ></div>
-    </n-space>
-  )
-}
-
 const { copy } = useClipboard()
 async function handleCopy(text: string) {
   const [err] = await to(copy(text))
@@ -177,10 +184,19 @@ async function handleCopy(text: string) {
 }
 
 const pattern = ref('')
+const expandedKeys = ref<(string | number)[]>([])
 
-function handleSelect(_keys: Array<string | number>, options: Array<TreeOption | null>) {
-  const option = options[0]
-  currentMenu.value = option ? (option as unknown as Api.Setting.Menu) : undefined
+watch([pattern, menuTree], ([keyword, nodes]) => {
+  if (keyword) expandedKeys.value = getMenuSearchExpansion(nodes, keyword)
+})
+
+const filterNode: NonNullable<TreeProps['filterAntTreeNode']> = (node) =>
+  !!pattern.value && String(node.name).toLowerCase().includes(pattern.value.toLowerCase())
+
+const handleSelect: NonNullable<TreeProps<Api.Setting.MenuTree>['onSelect']> = (keys, { selectedNodes }) => {
+  selectedKeys.value = keys.map(Number)
+  const option = selectedNodes[0]
+  currentMenu.value = option
   formData.value = option ? cloneDeep(option) : {}
 }
 
@@ -196,10 +212,10 @@ function handleAddMenu(type: 1 | 2) {
   showMemuModal.value = true
 }
 
-const formRef = useTemplateRef<FormInst>('formRef')
-const rules: FormRules = {
-  name: [{ required: true, message: '请输入菜单名称', trigger: ['blur', 'input'] }],
-  sort: [{ required: true, message: '请输入排序', type: 'number', trigger: ['blur', 'input'] }],
+const formRef = useTemplateRef<FormInstance>('formRef')
+const rules: NonNullable<FormProps['rules']> = {
+  name: [{ required: true, message: '请输入菜单名称', trigger: ['blur', 'change'] }],
+  sort: [{ required: true, message: '请输入排序', type: 'number', trigger: ['blur', 'change'] }],
   status: [{ required: true, message: '请选择状态', type: 'number', trigger: ['blur', 'change'] }],
 }
 
@@ -216,20 +232,17 @@ async function handleSubmit() {
 }
 
 function handleRemoveMenu() {
-  const dialogInstance = window.$dialog.warning({
+  window.$modal.confirm({
     title: '温馨提示',
     content: `确定要删除“${currentMenu.value?.name}”吗？`,
-    positiveText: '确定',
-    negativeText: '取消',
-    onPositiveClick: async () => {
-      dialogInstance.loading = true
+    okText: '确定',
+    cancelText: '取消',
+    onOk: async () => {
       const [err] = await to(menuDeleteApi(currentMenu.value!.id))
-      dialogInstance.loading = false
-      if (err) return false
+      if (err) throw err
       window.$message.success('删除成功')
       getMenuTree()
       resetTreeSelect()
-      return true
     },
   })
 }
@@ -238,55 +251,57 @@ const showButtonModal = ref(false)
 const currentButton = ref<Api.Setting.Menu>()
 const buttonList = ref<Api.Setting.Menu[]>([])
 
-const columns: DataTableColumns<Api.Setting.Menu> = [
+const columns: NonNullable<TableProps<Api.Setting.Menu>['columns']> = [
   {
     title: '按钮名称',
     key: 'name',
+    dataIndex: 'name',
   },
   {
     title: '按钮code',
     key: 'code',
-    render(row) {
+    dataIndex: 'code',
+    render(_, row) {
       return (
-        <n-space align="center">
-          <n-text class="text-sm" type="info">
-            {row.code}
-          </n-text>
+        <Space align="center">
+          <span class="text-sm text-primary">{row.code}</span>
           <div
             class="i-tabler:copy cursor-pointer text-base text-primary"
             onClick={withModifiers(() => {
               handleCopy(row.code)
             }, ['stop'])}
           ></div>
-        </n-space>
+        </Space>
       )
     },
   },
   {
     title: '排序',
     key: 'sort',
+    dataIndex: 'sort',
   },
   {
     title: '状态',
     key: 'status',
-    render(row) {
-      return <n-tag type={row.status === 1 ? 'success' : 'error'}>{row.status === 1 ? '启用' : '禁用'}</n-tag>
+    dataIndex: 'status',
+    render(_, row) {
+      return <Tag color={row.status === 1 ? 'success' : 'error'}>{row.status === 1 ? '启用' : '禁用'}</Tag>
     },
   },
   {
     title: '操作',
     key: 'action',
     width: 120,
-    render(row) {
+    render(_, row) {
       return (
-        <n-space>
-          <n-button v-role={'btn0007'} type="info" size="small" text onClick={() => handleButtonEdit(row)}>
+        <Space>
+          <Button v-role={'btn0007'} type="link" size="small" onClick={() => handleButtonEdit(row)}>
             编辑
-          </n-button>
-          <n-button v-role={'btn0008'} type="error" size="small" text onClick={() => handleButtonDelete(row)}>
+          </Button>
+          <Button v-role={'btn0008'} danger type="link" size="small" onClick={() => handleButtonDelete(row)}>
             删除
-          </n-button>
-        </n-space>
+          </Button>
+        </Space>
       )
     },
   },
@@ -319,22 +334,33 @@ function handleButtonEdit(data: Api.Setting.Menu) {
 }
 
 function handleButtonDelete(data: Api.Setting.Menu) {
-  const dialogInstance = window.$dialog.warning({
+  window.$modal.confirm({
     title: '温馨提示',
     content: `确定要删除“${data.name}”吗？`,
-    positiveText: '确定',
-    negativeText: '取消',
-    onPositiveClick: async () => {
-      dialogInstance.loading = true
+    okText: '确定',
+    cancelText: '取消',
+    onOk: async () => {
       const [err] = await to(menuDeleteApi(data.id))
-      dialogInstance.loading = false
-      if (err) return false
+      if (err) throw err
       window.$message.success('删除成功')
       getButtonList()
-      return true
     },
   })
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.menu-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 800px) {
+  .menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .menu-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+</style>

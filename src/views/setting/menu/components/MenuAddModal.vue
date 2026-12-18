@@ -1,40 +1,49 @@
 <template>
-  <NModal
-    v-model:show="show"
-    preset="dialog"
+  <AModal
+    v-model:open="show"
     :title="type === 1 ? '添加顶级菜单' : '添加子菜单'"
-    positive-text="确定"
-    negative-text="取消"
-    :loading
-    @after-leave="handleClose"
-    @positive-click="handleSubmit"
+    ok-text="确定"
+    cancel-text="取消"
+    :confirm-loading="loading"
+    destroy-on-hidden
+    :after-close="handleClose"
+    @ok="handleSubmit"
   >
-    <NForm ref="formRef" :model="formData" :rules class="my-8" size="small" label-placement="left" label-width="auto">
-      <NFormItem v-if="type === 2" label="上级菜单">
-        <NInput :value="parent?.name" disabled />
-      </NFormItem>
+    <AForm
+      :validate-trigger="['change', 'blur']"
+      ref="formRef"
+      :model="formData"
+      :rules
+      class="my-8"
+      size="small"
+      layout="horizontal"
+      :label-col="{ flex: '90px' }"
+    >
+      <AFormItem v-if="type === 2" label="上级菜单">
+        <AInput :value="parent?.name" disabled />
+      </AFormItem>
 
-      <NFormItem label="菜单名称" path="name">
-        <NInput v-model:value="formData.name" placeholder="菜单名称" />
-      </NFormItem>
+      <AFormItem label="菜单名称" name="name">
+        <AInput v-model:value="formData.name" placeholder="菜单名称" />
+      </AFormItem>
 
-      <NFormItem label="排序" path="sort">
-        <NInputNumber v-model:value="formData.sort" :min="1" :precision="0" placeholder="序号" />
-      </NFormItem>
+      <AFormItem label="排序" name="sort">
+        <AInputNumber v-model:value="formData.sort" :min="1" :precision="0" placeholder="序号" />
+      </AFormItem>
 
-      <NFormItem label="状态" path="status">
-        <NRadioGroup v-model:value="formData.status">
-          <NRadio :value="1">启用</NRadio>
-          <NRadio :value="0">禁用</NRadio>
-        </NRadioGroup>
-      </NFormItem>
-    </NForm>
-  </NModal>
+      <AFormItem label="状态" name="status">
+        <ARadioGroup v-model:value="formData.status">
+          <ARadio :value="1">启用</ARadio>
+          <ARadio :value="0">禁用</ARadio>
+        </ARadioGroup>
+      </AFormItem>
+    </AForm>
+  </AModal>
 </template>
 
 <script setup lang="tsx">
 import { menuAddApi } from '@/api/setting/menu'
-import { type FormRules, type FormInst } from 'naive-ui'
+import { type FormProps, type FormInstance } from 'antdv-next'
 import { to } from 'await-to-js'
 
 const show = defineModel<boolean>('show', {
@@ -54,10 +63,10 @@ const formData = ref<Recordable>({
   type: 1,
 })
 
-const formRef = useTemplateRef<FormInst>('formRef')
-const rules: FormRules = {
-  name: [{ required: true, message: '请输入菜单名称', trigger: ['blur', 'input'] }],
-  sort: [{ required: true, message: '请输入排序', type: 'number', trigger: ['blur', 'input'] }],
+const formRef = useTemplateRef<FormInstance>('formRef')
+const rules: NonNullable<FormProps['rules']> = {
+  name: [{ required: true, message: '请输入菜单名称', trigger: ['blur', 'change'] }],
+  sort: [{ required: true, message: '请输入排序', type: 'number', trigger: ['blur', 'change'] }],
   status: [{ required: true, message: '请选择状态', type: 'number', trigger: ['blur', 'change'] }],
 }
 
@@ -76,6 +85,7 @@ async function handleSubmit() {
   if (err) return false
   window.$message?.success('新增成功')
   emit('success')
+  show.value = false
   return true
 }
 

@@ -1,10 +1,7 @@
-import { useMediaQuery } from '@vueuse/core'
-import { useOsTheme } from 'naive-ui'
-import { userConfig as customConfig, bgColor } from '@/config/app'
-import { themeColor } from '@rengar-admin/color'
-import { injectTailwindCssVarToGlobal } from '@/utils/theme'
+import { useMediaQuery, usePreferredDark } from '@vueuse/core'
+import { userConfig as customConfig } from '@/config/app'
+import { getSavedPrimaryColor, injectTailwindCssVarToGlobal } from '@/utils/theme'
 import { cloneDeep } from 'es-toolkit'
-import type { GlobalThemeOverrides } from 'naive-ui'
 
 export const useAppStore = defineStore(
   'app',
@@ -86,7 +83,8 @@ export const useAppStore = defineStore(
       })
     }
 
-    const osTheme = useOsTheme()
+    const prefersDark = usePreferredDark()
+    const osTheme = computed(() => (prefersDark.value ? 'dark' : 'light'))
 
     // 切换主题按钮的模式
     const themeMode = ref<App.Theme>('auto')
@@ -98,19 +96,11 @@ export const useAppStore = defineStore(
       return osTheme.value || 'light'
     })
 
-    // naive-ui主题颜色覆盖
-    const themeOverrides = reactive<GlobalThemeOverrides>({
-      Layout: {
-        colorEmbedded: theme.value === 'light' ? bgColor : 'transparent',
-        footerColor: theme.value === 'light' ? bgColor : 'transparent',
-      },
-      common: {
-        primaryColor: themeColor.primary.DEFAULT,
-        primaryColorHover: themeColor.primary['400'],
-        primaryColorPressed: themeColor.primary['700'],
-        primaryColorSuppl: themeColor.primary['400'],
-      },
-    })
+    watch(
+      () => userConfig.primaryColor,
+      (color) => injectTailwindCssVarToGlobal(color, 'primary'),
+      { immediate: true },
+    )
 
     onMounted(() => setDetaultTheme())
 
@@ -126,12 +116,8 @@ export const useAppStore = defineStore(
     function setDetaultTheme() {
       if (theme.value === 'dark') {
         document.documentElement.classList.add('dark')
-        themeOverrides.Layout!.colorEmbedded = 'transparent'
-        themeOverrides.Layout!.footerColor = 'transparent'
       } else {
         document.documentElement.classList.remove('dark')
-        themeOverrides.Layout!.colorEmbedded = bgColor
-        themeOverrides.Layout!.footerColor = bgColor
       }
     }
 
@@ -266,7 +252,6 @@ export const useAppStore = defineStore(
       toggleMenuDrawer,
       setLayoutContentRef,
       refreshRouterView,
-      themeOverrides,
       themeMode,
       theme,
       toggleTheme,
@@ -278,9 +263,10 @@ export const useAppStore = defineStore(
   {
     persist: {
       storage: localStorage,
-      pick: ['userConfig', 'themeOverrides'],
+      pick: ['userConfig'],
       afterHydrate(ctx) {
-        injectTailwindCssVarToGlobal(ctx.store.themeOverrides.common.primaryColor, 'primary')
+        ctx.store.userConfig.primaryColor = getSavedPrimaryColor()
+        injectTailwindCssVarToGlobal(ctx.store.userConfig.primaryColor, 'primary')
       },
     },
   },
