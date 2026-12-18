@@ -84,7 +84,12 @@
 
     <div>
       <ADivider>主题色</ADivider>
-      <AColorPicker :value="userConfig.primaryColor" disabled-alpha @change="handleChangePrimaryColor" />
+      <AColorPicker
+        class="theme-color-picker w-full"
+        :value="userConfig.primaryColor"
+        disabled-alpha
+        @change="handleChangePrimaryColor"
+      />
     </div>
 
     <div>
@@ -226,6 +231,10 @@ function handleReset() {
 </script>
 
 <style scoped>
+.theme-color-picker :deep(.ant-color-picker-color-block) {
+  width: 100%;
+}
+
 .transition-buttons :deep(.ant-radio-button-wrapper) {
   width: 100%;
   padding-inline: 4px;
