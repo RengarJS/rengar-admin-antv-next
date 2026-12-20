@@ -1,15 +1,16 @@
 <template>
-  <ALayout has-sider class="app-layout relative h-screen">
-    <ALayoutSider
-      :trigger="null"
+  <RLayout embedded has-sider class="h-screen">
+    <RLayoutSider
       v-if="isPc"
-      :class="{ 'layout-inverted': userConfig.invertedAside }"
+      :inverted="userConfig.invertedAside"
       :width="systemConfig.doubleFirstAideWidth"
+      bordered
       :style="{
         zIndex: 2,
       }"
       :collapsed="systemConfig.asideCollapse"
       :collapsed-width="systemConfig.asideCollapseWidth"
+      content-style="min-width: 0"
     >
       <div class="h-full w-full flex flex-col">
         <div
@@ -29,54 +30,57 @@
           />
         </div>
       </div>
-    </ALayoutSider>
+    </RLayoutSider>
 
-    <ALayoutSider
-      :trigger="null"
-      v-if="isPc && showSecondAside"
-      :class="{ 'layout-inverted': userConfig.invertedAside }"
-      :width="userConfig.asideWidth"
-      :style="{
-        zIndex: 2,
-        border: userConfig.fixedSubMenu ? undefined : 0,
-      }"
-      :collapsed="!userConfig.fixedSubMenu || systemConfig.asideCollapse"
-      :collapsed-width="userConfig.fixedSubMenu ? systemConfig.asideCollapseWidth : 0"
-    >
-      <div v-if="userConfig.fixedSubMenu" class="h-full w-full flex flex-col">
-        <div
-          :style="{
-            height: numberToPx(userConfig.headerHeight),
-          }"
-        >
-          <div class="h-full flex items-center justify-between px-4">
-            <SysLogo v-if="!systemConfig.asideCollapse" :show-logo="false" />
-            <div class="px-2">
-              <ATooltip placement="bottom">
-                <template #title><span>取消固定</span></template>
-                <div class="flex-center p-1">
-                  <i
-                    class="i-pixel:thumbtack-solid cursor-pointer text-xl text-primary"
-                    @click="toggleFixedSubMenu(false)"
-                  ></i>
-                </div>
-              </ATooltip>
+    <Transition name="fixed-submenu">
+      <RLayoutSider
+        v-if="isPc && userConfig.fixedSubMenu && showSecondAside"
+        :inverted="userConfig.invertedAside"
+        :width="userConfig.asideWidth"
+        bordered
+        :style="{
+          zIndex: 2,
+        }"
+        :collapsed="systemConfig.asideCollapse"
+        :collapsed-width="systemConfig.asideCollapseWidth"
+        content-style="min-width: 0"
+      >
+        <div class="h-full w-full flex flex-col">
+          <div
+            :style="{
+              height: numberToPx(userConfig.headerHeight),
+            }"
+          >
+            <div class="h-full flex items-center justify-between px-4">
+              <SysLogo v-if="!systemConfig.asideCollapse" :show-logo="false" />
+              <div class="px-2">
+                <ATooltip placement="bottom">
+                  <template #title><span>取消固定</span></template>
+                  <div class="flex-center p-1">
+                    <i
+                      class="i-pixel:thumbtack-solid cursor-pointer text-xl text-primary"
+                      @click="toggleFixedSubMenu(false)"
+                    ></i>
+                  </div>
+                </ATooltip>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="hidden-scrollbar min-h-0 flex-1 overflow-y-auto">
-          <SysSubMenu
-            :data="menuStore.subMenuRoutes"
-            v-model:active="menuStore.activeMenu"
-            :collapsed="appStore.systemConfig.asideCollapse"
-          />
+          <div class="hidden-scrollbar min-h-0 flex-1 overflow-y-auto">
+            <SysSubMenu
+              :data="menuStore.subMenuRoutes"
+              v-model:active="menuStore.activeMenu"
+              :collapsed="appStore.systemConfig.asideCollapse"
+            />
+          </div>
         </div>
-      </div>
-    </ALayoutSider>
-    <ALayout class="relative min-w-0">
-      <ALayoutHeader
-        :class="{ 'layout-inverted': userConfig.invertedHeader }"
+      </RLayoutSider>
+    </Transition>
+    <RLayout>
+      <RLayoutHeader
+        :inverted="userConfig.invertedHeader"
+        bordered
         :style="{
           height: numberToPx(userConfig.headerHeight),
         }"
@@ -84,93 +88,88 @@
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </ALayoutHeader>
-      <ALayoutHeader
+      </RLayoutHeader>
+      <RLayoutHeader
         v-if="userConfig.showTabs"
+        bordered
         :style="{
           height: numberToPx(userConfig.tabHeight),
         }"
       >
         <AppTabs />
-      </ALayoutHeader>
-      <ALayoutContent
-        class="absolute inset-x-0 overflow-auto"
-        :style="layoutContentStyle"
-        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el)"
+      </RLayoutHeader>
+      <RLayoutContent
+        :content-style="{
+          height: '100%',
+        }"
+        :style="{ padding: numberToPx(userConfig.gap) }"
+        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </ALayoutContent>
-      <ALayoutFooter
+      </RLayoutContent>
+      <RLayoutFooter
         v-if="userConfig.showFooter"
-        class="absolute inset-x-0 bottom-0"
+        bordered
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
       >
         <AppFooter />
-      </ALayoutFooter>
+      </RLayoutFooter>
 
-      <ALayout
-        v-if="isPc && showSubMenu && !userConfig.fixedSubMenu && showSecondAside"
-        ref="target"
-        :has-sider="false"
-        class="absolute shadow-lg"
-        :style="{
-          left: 0,
-          top: 0,
-          bottom: 0,
-          zIndex: 3,
-          width: numberToPx(userConfig.asideWidth),
-        }"
-      >
-        <ALayoutHeader
-          :class="{ 'layout-inverted': userConfig.invertedAside }"
+      <Transition name="floating-submenu">
+        <RLayout
+          v-if="isPc && showSubMenu && !userConfig.fixedSubMenu && showSecondAside"
+          ref="target"
+          position="absolute"
+          class="shadow-lg"
           :style="{
-            height: numberToPx(userConfig.headerHeight),
+            right: 'auto',
+            zIndex: 3,
+            width: numberToPx(userConfig.asideWidth),
           }"
         >
-          <div class="h-full flex items-center justify-between px-4">
-            <SysLogo :show-logo="false" />
-            <div class="px-2">
-              <ATooltip placement="bottom">
-                <template #title><span>固定</span></template>
-                <div class="flex-center p-1">
-                  <i
-                    class="i-pixel:thumbtack cursor-pointer text-xl text-primary"
-                    @click="toggleFixedSubMenu(true)"
-                  ></i>
-                </div>
-              </ATooltip>
+          <RLayoutHeader
+            :inverted="userConfig.invertedAside"
+            :style="{
+              height: numberToPx(userConfig.headerHeight),
+            }"
+          >
+            <div class="h-full flex items-center justify-between px-4">
+              <SysLogo :show-logo="false" />
+              <div class="px-2">
+                <ATooltip placement="bottom">
+                  <template #title><span>固定</span></template>
+                  <div class="flex-center p-1">
+                    <i
+                      class="i-pixel:thumbtack cursor-pointer text-xl text-primary"
+                      @click="toggleFixedSubMenu(true)"
+                    ></i>
+                  </div>
+                </ATooltip>
+              </div>
             </div>
-          </div>
-        </ALayoutHeader>
-        <ALayoutSider
-          :trigger="null"
-          class="absolute inset-x-0 overflow-y-auto"
-          :style="{
-            top: numberToPx(userConfig.headerHeight),
-            bottom: 0,
-          }"
-          :class="{ 'layout-inverted': userConfig.invertedAside }"
-          width="100%"
-        >
-          <SysSubMenu
-            :data="menuStore.subMenuRoutes"
-            v-model:active="menuStore.activeMenu"
-            @change="handleSubmenuChange"
-          />
-        </ALayoutSider>
-      </ALayout>
-    </ALayout>
+          </RLayoutHeader>
+          <RLayoutSider :inverted="userConfig.invertedAside" width="100%" :style="{ flex: '1 1 0%' }">
+            <SysSubMenu
+              :data="menuStore.subMenuRoutes"
+              v-model:active="menuStore.activeMenu"
+              @change="handleSubmenuChange"
+            />
+          </RLayoutSider>
+        </RLayout>
+      </Transition>
+    </RLayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </ALayout>
+  </RLayout>
 </template>
 
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
+import { RLayout, RLayoutSider, RLayoutHeader, RLayoutContent, RLayoutFooter } from '@rengar-admin/layout'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'
@@ -192,15 +191,6 @@ const menuStore = useMenuStore()
 const appStore = useAppStore()
 const { userConfig, systemConfig, showConfigDrawer, isMobile, showMenuDrawer, showRouterView, isPc, showSearchModal } =
   storeToRefs(appStore)
-
-const layoutContentStyle = computed(() => {
-  const style = {
-    top: `calc(${numberToPx(userConfig.value.headerHeight)} + ${userConfig.value.showTabs ? numberToPx(userConfig.value.tabHeight) : '0px'})`,
-    bottom: userConfig.value.showFooter ? numberToPx(userConfig.value.footerHeight) : '0px',
-    padding: numberToPx(userConfig.value.gap),
-  }
-  return style
-})
 
 const showAppBreadcrumb = computed(() => {
   if (!userConfig.value.showBreadcrumb) return false
@@ -239,4 +229,21 @@ function handleFirstLevenChange(show: boolean) {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .fixed-submenu-enter-from,
+  .fixed-submenu-leave-to {
+    width: 0 !important;
+  }
+
+  .floating-submenu-enter-active,
+  .floating-submenu-leave-active {
+    transition: transform 0.25s ease;
+  }
+
+  .floating-submenu-enter-from,
+  .floating-submenu-leave-to {
+    transform: translateX(-100%);
+  }
+}
+</style>

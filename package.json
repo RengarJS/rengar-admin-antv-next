@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@rengar-admin/axios": "workspace:^",
+    "@rengar-admin/layout": "workspace:^",
     "@unocss/reset": "^66.6.0",
     "@vueuse/core": "^14.1.0",
     "antdv-next": "^1.8.5",

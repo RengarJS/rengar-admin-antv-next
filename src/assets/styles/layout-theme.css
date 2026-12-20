@@ -1,0 +1,21 @@
+/* Antdv Next exposes theme tokens through its application provider. */
+.r-layout {
+  --r-layout-color: var(--ant-color-bg-layout);
+  --r-layout-embedded-color: var(--ant-color-bg-layout);
+  --r-layout-header-color: var(--ant-color-bg-container);
+  --r-layout-sider-color: var(--ant-color-bg-container);
+  --r-layout-footer-color: var(--ant-color-bg-container);
+  --r-layout-text: var(--ant-color-text);
+  --r-layout-border: var(--ant-color-border-secondary);
+  --r-layout-inverted-color: #001529;
+  --r-layout-inverted-text: #fff;
+}
+
+.r-layout--inverted .ant-breadcrumb,
+.r-layout--inverted .ant-breadcrumb-separator {
+  color: inherit;
+}
+
+.r-layout .ant-menu {
+  border-inline-end: none;
+}

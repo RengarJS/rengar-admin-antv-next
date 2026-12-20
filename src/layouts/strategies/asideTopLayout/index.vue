@@ -1,7 +1,8 @@
 <template>
-  <ALayout class="app-layout relative h-screen">
-    <ALayoutHeader
-      :class="{ 'layout-inverted': userConfig.invertedHeader }"
+  <RLayout class="h-screen">
+    <RLayoutHeader
+      bordered
+      :inverted="userConfig.invertedHeader"
       :style="{
         height: numberToPx(userConfig.headerHeight),
       }"
@@ -16,20 +17,13 @@
           v-model:active="menuStore.topActiveName"
         />
       </AppHeader>
-    </ALayoutHeader>
+    </RLayoutHeader>
 
-    <ALayout
-      has-sider
-      class="absolute inset-x-0"
-      :style="{
-        top: numberToPx(userConfig.headerHeight),
-        bottom: 0,
-      }"
-    >
-      <ALayoutSider
-        :trigger="null"
+    <RLayout has-sider>
+      <RLayoutSider
         v-if="showAppAside"
-        :class="{ 'layout-inverted': userConfig.invertedAside }"
+        bordered
+        :inverted="userConfig.invertedAside"
         :width="userConfig.asideWidth"
         :collapsed="systemConfig.asideCollapse"
         :collapsed-width="systemConfig.asideCollapseWidth"
@@ -40,46 +34,50 @@
           :data="menuStore.subMenuRoutes"
           :collapsed="systemConfig.asideCollapse"
         />
-      </ALayoutSider>
+      </RLayoutSider>
 
-      <ALayout class="relative min-w-0">
-        <ALayoutHeader
+      <RLayout>
+        <RLayoutHeader
           v-if="userConfig.showTabs"
+          bordered
           :style="{
             height: numberToPx(userConfig.tabHeight),
           }"
         >
           <AppTabs />
-        </ALayoutHeader>
+        </RLayoutHeader>
 
-        <ALayoutContent
-          class="absolute inset-x-0 overflow-auto"
-          :style="layoutContentStyle"
-          :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el)"
+        <RLayoutContent
+          :content-style="{
+            height: '100%',
+          }"
+          :style="{ padding: numberToPx(userConfig.gap) }"
+          :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
         >
           <AppRouterView v-if="showRouterView" />
-        </ALayoutContent>
+        </RLayoutContent>
 
-        <ALayoutFooter
+        <RLayoutFooter
           v-if="userConfig.showFooter"
-          class="absolute inset-x-0 bottom-0"
+          bordered
           :style="{
             height: numberToPx(userConfig.footerHeight),
           }"
         >
           <AppFooter />
-        </ALayoutFooter>
-      </ALayout>
-    </ALayout>
+        </RLayoutFooter>
+      </RLayout>
+    </RLayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </ALayout>
+  </RLayout>
 </template>
 
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
+import { RLayout, RLayoutSider, RLayoutHeader, RLayoutContent, RLayoutFooter } from '@rengar-admin/layout'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'
@@ -94,15 +92,6 @@ import AppSearchModal from '@/layouts/components/AppSearchModal.vue'
 const appStore = useAppStore()
 const { userConfig, systemConfig, showConfigDrawer, showMenuDrawer, showRouterView, isPc, showSearchModal } =
   storeToRefs(appStore)
-
-const layoutContentStyle = computed(() => {
-  const style = {
-    top: userConfig.value.showTabs ? numberToPx(userConfig.value.tabHeight) : '0px',
-    bottom: userConfig.value.showFooter ? numberToPx(userConfig.value.footerHeight) : '0px',
-    padding: numberToPx(userConfig.value.gap),
-  }
-  return style
-})
 
 const menuStore = useMenuStore()
 
