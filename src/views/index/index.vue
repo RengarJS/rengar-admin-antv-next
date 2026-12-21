@@ -10,12 +10,20 @@
             <p class="mt-2 text-sm text-gray-600">今天是 {{ currentDate }} {{ getWeekDay() }}，祝您工作愉快！</p>
           </div>
         </div>
-        <AButton type="primary" size="small" @click="refreshData">
-          <template #icon>
-            <SvgIcon icon="mdi:refresh" />
-          </template>
-          刷新数据
-        </AButton>
+        <div class="flex gap-2">
+          <AButton type="primary" size="small" @click="downloadPlugin">
+            <template #icon>
+              <SvgIcon icon="mdi:download" />
+            </template>
+            下载插件
+          </AButton>
+          <AButton type="primary" size="small" @click="refreshData">
+            <template #icon>
+              <SvgIcon icon="mdi:refresh" />
+            </template>
+            刷新数据
+          </AButton>
+        </div>
       </div>
     </ACard>
 
@@ -195,6 +203,9 @@ import { LineChart, PieChart } from 'echarts/charts'
 import { TitleComponent, TooltipComponent, LegendComponent, GridComponent } from 'echarts/components'
 import VChart from 'vue-echarts'
 import { ref, computed, onMounted, watch } from 'vue'
+import pluginTemplate from '@/assets/rengar-server-plugin.js.txt?raw'
+import { generateAppPlugin } from '@/utils/plugin'
+import { getServiceConfig } from '@/utils/service'
 
 // 导入用户认证存储
 import { useAuthStore } from '@/stores'
@@ -318,6 +329,23 @@ const currentDate = computed(() => {
   const date = new Date()
   return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`
 })
+
+const downloadPlugin = () => {
+  try {
+    const { url: apiUrl } = getServiceConfig('default', import.meta.env)
+    const script = generateAppPlugin(pluginTemplate, apiUrl, window.location.origin)
+    const url = URL.createObjectURL(new Blob([script], { type: 'text/javascript;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'rengar-server-plugin.js'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  } catch {
+    window.$message.error('插件生成失败，请检查后端 API 地址（需使用 HTTPS 或本机调试地址）')
+  }
+}
 
 // 刷新数据函数
 const refreshData = () => {
