@@ -11,7 +11,7 @@
           </div>
         </div>
         <div class="flex gap-2">
-          <AButton type="primary" size="small" @click="downloadPlugin">
+          <AButton type="primary" size="small" :loading="downloadingPlugin" @click="downloadPlugin">
             <template #icon>
               <SvgIcon icon="mdi:download" />
             </template>
@@ -203,9 +203,8 @@ import { LineChart, PieChart } from 'echarts/charts'
 import { TitleComponent, TooltipComponent, LegendComponent, GridComponent } from 'echarts/components'
 import VChart from 'vue-echarts'
 import { ref, computed, onMounted, watch } from 'vue'
-import pluginTemplate from '@/assets/rengar-server-plugin.js.txt?raw'
-import { generateAppPlugin } from '@/utils/plugin'
-import { getServiceConfig } from '@/utils/service'
+import { getPluginBaseUrl } from '@/utils/plugin'
+import { getServiceBaseUrl, getServiceConfig } from '@/utils/service'
 
 // 导入用户认证存储
 import { useAuthStore } from '@/stores'
@@ -330,11 +329,16 @@ const currentDate = computed(() => {
   return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`
 })
 
-const downloadPlugin = () => {
+const downloadingPlugin = ref(false)
+const downloadPlugin = async () => {
+  downloadingPlugin.value = true
   try {
     const { url: apiUrl } = getServiceConfig('default', import.meta.env)
-    const script = generateAppPlugin(pluginTemplate, apiUrl, window.location.origin)
-    const url = URL.createObjectURL(new Blob([script], { type: 'text/javascript;charset=utf-8' }))
+    const baseUrl = getPluginBaseUrl(apiUrl, window.location.origin)
+    const serviceUrl = getServiceBaseUrl('default', import.meta.env).replace(/\/+$/, '')
+    const response = await fetch(`${serviceUrl}/plugin/download?${new URLSearchParams({ baseUrl })}`)
+    if (!response.ok) throw new Error('插件下载失败')
+    const url = URL.createObjectURL(await response.blob())
     const link = document.createElement('a')
     link.href = url
     link.download = 'rengar-server-plugin.js'
@@ -343,7 +347,9 @@ const downloadPlugin = () => {
     link.remove()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   } catch {
-    window.$message.error('插件生成失败，请检查后端 API 地址（需使用 HTTPS 或本机调试地址）')
+    window.$message.error('插件下载失败，请检查后端 API 地址及服务状态')
+  } finally {
+    downloadingPlugin.value = false
   }
 }
 
