@@ -204,7 +204,7 @@ import { TitleComponent, TooltipComponent, LegendComponent, GridComponent } from
 import VChart from 'vue-echarts'
 import { ref, computed, onMounted, watch } from 'vue'
 import { getPluginBaseUrl } from '@/utils/plugin'
-import { getServiceBaseUrl, getServiceConfig } from '@/utils/service'
+import { getServiceBaseUrl } from '@/utils/service'
 
 // 导入用户认证存储
 import { useAuthStore } from '@/stores'
@@ -333,10 +333,8 @@ const downloadingPlugin = ref(false)
 const downloadPlugin = async () => {
   downloadingPlugin.value = true
   try {
-    const { url: apiUrl } = getServiceConfig('default', import.meta.env)
-    const baseUrl = getPluginBaseUrl(apiUrl, window.location.origin)
-    const serviceUrl = getServiceBaseUrl('default', import.meta.env).replace(/\/+$/, '')
-    const response = await fetch(`${serviceUrl}/plugin/download?${new URLSearchParams({ baseUrl })}`)
+    const serviceUrl = getServiceBaseUrl('default', import.meta.env)
+    const response = await fetch(`${getPluginBaseUrl(serviceUrl, window.location.origin)}/download`)
     if (!response.ok) throw new Error('插件下载失败')
     const url = URL.createObjectURL(await response.blob())
     const link = document.createElement('a')
