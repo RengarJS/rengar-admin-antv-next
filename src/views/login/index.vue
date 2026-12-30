@@ -61,9 +61,11 @@ definePage({
 
 const title = import.meta.env.VITE_APP_TITLE
 
+const isDev = import.meta.env.DEV
+
 const formData = reactive({
-  username: 'admin',
-  password: 'admin2025',
+  username: isDev ? 'admin' : '',
+  password: isDev ? 'admin@2027' : '',
 })
 const formRef = useTemplateRef<FormInstance>('formRef')
 const rules: NonNullable<FormProps['rules']> = {
