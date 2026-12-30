@@ -64,8 +64,8 @@ const title = import.meta.env.VITE_APP_TITLE
 const isDev = import.meta.env.DEV
 
 const formData = reactive({
-  username: isDev ? 'admin' : '',
-  password: isDev ? 'admin@2027' : '',
+  username: isDev ? 'admin' : 'user001',
+  password: isDev ? 'admin@2027' : 'rengar-admin',
 })
 const formRef = useTemplateRef<FormInstance>('formRef')
 const rules: NonNullable<FormProps['rules']> = {
