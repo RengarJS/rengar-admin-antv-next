@@ -6,6 +6,8 @@
 
 [在线预览](https://www.rengar.site)
 
+[Naive UI版本](https://github.com/RengarJS/rengar-admin-naive)
+
 [element-plus版本](https://github.com/RengarJS/rengar-admin-element)
 
 [shadcn-vue版本](https://github.com/RengarJS/rengar-admin-shadcn)
