@@ -65,8 +65,8 @@ const columns: NonNullable<TableProps<Api.Setting.Role>['columns']> = [
           <Button v-role={'btn0012'} type="primary" onClick={() => handleEdit(row)}>
             编辑
           </Button>
-          <Button v-role={'btn0014'} type="primary" onClick={() => handleConfigPermmsion(row)}>
-            权限配置
+          <Button v-role={'btn0014'} type="primary" onClick={() => handleConfigRole(row)}>
+            角色配置
           </Button>
           <Button v-role={'btn0013'} danger type="primary" onClick={() => handleDelete(row)}>
             删除
@@ -136,7 +136,7 @@ function handleDelete(data: Api.Setting.Role) {
 }
 
 const { routerPushByName } = useRouterHook()
-function handleConfigPermmsion(row: Api.Setting.Role) {
+function handleConfigRole(row: Api.Setting.Role) {
   routerPushByName('/setting/role/config/[id]', {
     params: {
       id: row.id,

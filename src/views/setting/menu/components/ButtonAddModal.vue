@@ -1,7 +1,7 @@
 <template>
   <AModal
     v-model:open="show"
-    :title="parent ? '添加按钮' : '编辑按钮'"
+    :title="currentButton ? '编辑按钮' : '添加按钮'"
     ok-text="确定"
     cancel-text="取消"
     :confirm-loading="loading"
@@ -37,25 +37,12 @@
           <ARadio :value="0">禁用</ARadio>
         </ARadioGroup>
       </AFormItem>
-
-      <AFormItem label="权限">
-        <ASelect
-          v-model:value="formData.permissionId"
-          allow-clear
-          :options="permissionOptions"
-          :field-names="{ label: 'path', value: 'id' }"
-          show-search
-          option-filter-prop="path"
-        ></ASelect>
-      </AFormItem>
     </AForm>
   </AModal>
 </template>
 
 <script setup lang="tsx">
 import { menuAddApi, menuEditApi, menuDetailApi } from '@/api/setting/menu'
-import { permissionEnabledListApi } from '@/api/setting/permission'
-
 import { type FormProps, type FormInstance } from 'antdv-next'
 import { to } from 'await-to-js'
 
@@ -71,14 +58,6 @@ const { parent, currentButton } = defineProps<{
 const emit = defineEmits<{
   success: []
 }>()
-
-const permissionOptions = ref<Recordable[]>([])
-async function getPermissionOptions() {
-  const [err, res] = await to(permissionEnabledListApi())
-  if (err) return
-  permissionOptions.value = res ?? []
-}
-getPermissionOptions()
 
 const formData = ref<Recordable>({
   type: 2,
@@ -98,7 +77,7 @@ async function getDetail() {
 
 const formRef = useTemplateRef<FormInstance>('formRef')
 const rules: NonNullable<FormProps['rules']> = {
-  name: [{ required: true, message: '请输入菜单名称', trigger: ['blur', 'change'] }],
+  name: [{ required: true, message: '请输入按钮名称', trigger: ['blur', 'change'] }],
   sort: [{ required: true, message: '请输入排序', type: 'number', trigger: ['blur', 'change'] }],
   status: [{ required: true, message: '请选择状态', type: 'number', trigger: ['blur', 'change'] }],
 }
@@ -118,7 +97,7 @@ async function handleSubmit() {
   )
   loading.value = false
   if (err) return false
-  window.$message?.success(`${parent ? '新增' : '编辑'}成功`)
+  window.$message?.success(`${currentButton ? '编辑' : '新增'}成功`)
   emit('success')
   show.value = false
   return true
