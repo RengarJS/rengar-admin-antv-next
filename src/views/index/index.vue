@@ -11,12 +11,6 @@
           </div>
         </div>
         <div class="flex gap-2">
-          <AButton type="primary" size="small" :loading="downloadingPlugin" @click="downloadPlugin">
-            <template #icon>
-              <SvgIcon icon="mdi:download" />
-            </template>
-            下载插件
-          </AButton>
           <AButton type="primary" size="small" @click="refreshData">
             <template #icon>
               <SvgIcon icon="mdi:refresh" />
@@ -203,8 +197,6 @@ import { LineChart, PieChart } from 'echarts/charts'
 import { TitleComponent, TooltipComponent, LegendComponent, GridComponent } from 'echarts/components'
 import VChart from 'vue-echarts'
 import { ref, computed, onMounted, watch } from 'vue'
-import { getPluginBaseUrl } from '@/utils/plugin'
-import { getServiceBaseUrl } from '@/utils/service'
 
 // 导入用户认证存储
 import { useAuthStore } from '@/stores'
@@ -328,28 +320,6 @@ const currentDate = computed(() => {
   const date = new Date()
   return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`
 })
-
-const downloadingPlugin = ref(false)
-const downloadPlugin = async () => {
-  downloadingPlugin.value = true
-  try {
-    const serviceUrl = getServiceBaseUrl('default', import.meta.env)
-    const response = await fetch(`${getPluginBaseUrl(serviceUrl, window.location.origin)}/download`)
-    if (!response.ok) throw new Error('插件下载失败')
-    const url = URL.createObjectURL(await response.blob())
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'rengar-server-plugin.js'
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  } catch {
-    window.$message.error('插件下载失败，请检查后端 API 地址及服务状态')
-  } finally {
-    downloadingPlugin.value = false
-  }
-}
 
 // 刷新数据函数
 const refreshData = () => {
